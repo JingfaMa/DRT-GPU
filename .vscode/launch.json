@@ -1,0 +1,18 @@
+﻿{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "DRT ServerApplication",
+      "request": "launch",
+      "mainClass": "drt.server.ServerApplication",
+      "projectName": "server",
+      "cwd": "${workspaceFolder}/Project1/drt_last_final/drt_test/drt/server",
+      "args": "--server.port=9900",
+      "vmArgs": [
+        "-Xms4g",
+        "-Xmx4g"
+      ]
+    }
+  ]
+}

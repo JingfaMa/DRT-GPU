@@ -1,0 +1,805 @@
+2026-02-04T20:13:01.132+08:00  INFO 20156 --- [main] drt.server.ServerApplication             : Starting ServerApplication using Java 21.0.8 with PID 20156 (F:\paper_2\drt_last_final\drt_test\drt\server\target\classes started by 12151 in F:\paper_2\drt_last_final)
+2026-02-04T20:13:01.137+08:00  INFO 20156 --- [main] drt.server.ServerApplication             : The following 1 profile is active: "dev"
+2026-02-04T20:13:02.354+08:00  INFO 20156 --- [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 9900 (http)
+2026-02-04T20:13:02.368+08:00  INFO 20156 --- [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-02-04T20:13:02.369+08:00  INFO 20156 --- [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.43]
+2026-02-04T20:13:02.427+08:00  INFO 20156 --- [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-02-04T20:13:02.428+08:00  INFO 20156 --- [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1250 ms
+2026-02-04T20:13:03.342+08:00  WARN 20156 --- [main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 31bce175-883f-4039-953f-94902c39d495
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-02-04T20:13:03.350+08:00  INFO 20156 --- [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-02-04T20:13:03.528+08:00  INFO 20156 --- [main] m.e.s.MybatisPlusApplicationContextAware : Register ApplicationContext instances org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@3fc9dfc5
+2026-02-04T20:13:03.763+08:00  INFO 20156 --- [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 9900 (http) with context path '/'
+2026-02-04T20:13:03.770+08:00  INFO 20156 --- [main] drt.server.ServerApplication             : Started ServerApplication in 3.141 seconds (process running for 3.447)
+2026-02-04T20:13:07.391+08:00  INFO 20156 --- [http-nio-9900-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-02-04T20:13:07.391+08:00  INFO 20156 --- [http-nio-9900-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-02-04T20:13:07.391+08:00  INFO 20156 --- [http-nio-9900-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-02-04T20:13:07.516+08:00  WARN 20156 --- [http-nio-9900-exec-1] com.alibaba.druid.pool.DruidDataSource   : removeAbandoned is true, not use in production.
+2026-02-04T20:13:07.651+08:00  INFO 20156 --- [http-nio-9900-exec-1] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} inited
+2026-02-04T20:13:08.001+08:00  INFO 20156 --- [http-nio-9900-exec-1] d.s.c.MybatisPlusPrintSqlInterceptor     : drt.server.mapper.NodeMapper.selectList [ ====> ] 551 ms
+SELECT id,node_id,x,y,lng,lat,deleted,status,ordered,remark,create_by,create_time,update_by,update_time FROM tbl_node WHERE deleted=0
+
+2026-02-04T20:13:08.485+08:00  INFO 20156 --- [http-nio-9900-exec-1] d.s.c.MybatisPlusPrintSqlInterceptor     : drt.server.mapper.LinkMapper.selectList [ ====> ] 478 ms
+SELECT id,link_id,from_node,to_node,length,freespeed,capacity,center_lng,center_lat,deleted,status,ordered,remark,create_by,create_time,update_by,update_time FROM tbl_link WHERE deleted=0
+
+2026-02-04T20:13:08.495+08:00  INFO 20156 --- [http-nio-9900-exec-1] d.s.c.MybatisPlusPrintSqlInterceptor     : drt.server.mapper.VehicleMapper.selectList [ ====> ] 3 ms
+SELECT id,vehicle_id,seat,name,from_id,to_id,deleted,status,ordered,remark,create_by,create_time,update_by,update_time FROM tbl_vehicle WHERE deleted=0
+
+2026-02-04T20:13:11.504+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.MybatisPlusPrintSqlInterceptor     : drt.server.mapper.OrderMapper.selectList [ ====> ] 6 ms
+SELECT id,serial,uid,from_pos,from_lng,from_lat,from_node,to_pos,to_lng,to_lat,to_node,departure_at,prebook_at,deleted,status,ordered,remark,create_by,create_time,update_by,update_time FROM tbl_order WHERE deleted=0 AND (status = 0) ORDER BY create_time ASC
+
+2026-02-04T20:13:11.550+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [总体参数输出] 时间窗大小: 300, 时间窗个数: 288
+2026-02-04T20:13:11.551+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [总体参数输出] 车队规模: 15, 座位数: 13, 测试全部订单数: 10
+2026-02-04T20:13:11.551+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [总体参数输出] 方向角约束值: 60.0, 等待时间约束值: 900, 乘客车内绕路系数约束值: 1.5, 车辆一次最长行驶限时: 3600.0, 车辆站点上下客停靠时间: -
+2026-02-04T20:13:11.552+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [总体参数输出] 空间聚类迭代次数: 8
+2026-02-04T20:13:11.552+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [参数调整] 根据策略，最大等待时间放宽至: 900 秒 (Original + 2*Window)
+2026-02-04T20:13:11.552+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第1次, 总共288次
+2026-02-04T20:13:11.553+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.556+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第2次, 总共288次
+2026-02-04T20:13:11.556+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.556+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第3次, 总共288次
+2026-02-04T20:13:11.556+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.557+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第4次, 总共288次
+2026-02-04T20:13:11.557+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.557+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第5次, 总共288次
+2026-02-04T20:13:11.558+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.558+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第6次, 总共288次
+2026-02-04T20:13:11.558+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.558+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第7次, 总共288次
+2026-02-04T20:13:11.559+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.559+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第8次, 总共288次
+2026-02-04T20:13:11.559+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.559+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第9次, 总共288次
+2026-02-04T20:13:11.559+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.560+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第10次, 总共288次
+2026-02-04T20:13:11.560+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.560+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第11次, 总共288次
+2026-02-04T20:13:11.561+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.561+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第12次, 总共288次
+2026-02-04T20:13:11.561+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.562+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第13次, 总共288次
+2026-02-04T20:13:11.562+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.562+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第14次, 总共288次
+2026-02-04T20:13:11.562+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.562+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第15次, 总共288次
+2026-02-04T20:13:11.563+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.563+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第16次, 总共288次
+2026-02-04T20:13:11.563+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.563+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第17次, 总共288次
+2026-02-04T20:13:11.563+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.564+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第18次, 总共288次
+2026-02-04T20:13:11.564+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.564+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第19次, 总共288次
+2026-02-04T20:13:11.564+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.565+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第20次, 总共288次
+2026-02-04T20:13:11.565+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.566+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第21次, 总共288次
+2026-02-04T20:13:11.566+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.566+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第22次, 总共288次
+2026-02-04T20:13:11.566+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第23次, 总共288次
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第24次, 总共288次
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第25次, 总共288次
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.567+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第26次, 总共288次
+2026-02-04T20:13:11.568+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.568+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第27次, 总共288次
+2026-02-04T20:13:11.568+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.568+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第28次, 总共288次
+2026-02-04T20:13:11.569+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.569+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第29次, 总共288次
+2026-02-04T20:13:11.569+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.569+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第30次, 总共288次
+2026-02-04T20:13:11.570+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.570+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第31次, 总共288次
+2026-02-04T20:13:11.570+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.570+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第32次, 总共288次
+2026-02-04T20:13:11.571+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.571+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第33次, 总共288次
+2026-02-04T20:13:11.571+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.571+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第34次, 总共288次
+2026-02-04T20:13:11.571+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.572+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第35次, 总共288次
+2026-02-04T20:13:11.572+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.572+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第36次, 总共288次
+2026-02-04T20:13:11.572+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.572+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第37次, 总共288次
+2026-02-04T20:13:11.573+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.573+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第38次, 总共288次
+2026-02-04T20:13:11.573+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.573+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第39次, 总共288次
+2026-02-04T20:13:11.573+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.574+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第40次, 总共288次
+2026-02-04T20:13:11.574+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.574+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第41次, 总共288次
+2026-02-04T20:13:11.574+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.574+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第42次, 总共288次
+2026-02-04T20:13:11.575+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.575+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第43次, 总共288次
+2026-02-04T20:13:11.575+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.575+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第44次, 总共288次
+2026-02-04T20:13:11.575+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.576+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第45次, 总共288次
+2026-02-04T20:13:11.576+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.576+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第46次, 总共288次
+2026-02-04T20:13:11.576+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.576+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第47次, 总共288次
+2026-02-04T20:13:11.576+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.577+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第48次, 总共288次
+2026-02-04T20:13:11.577+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.577+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第49次, 总共288次
+2026-02-04T20:13:11.577+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.577+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第50次, 总共288次
+2026-02-04T20:13:11.578+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.578+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第51次, 总共288次
+2026-02-04T20:13:11.578+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.578+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第52次, 总共288次
+2026-02-04T20:13:11.578+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.579+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第53次, 总共288次
+2026-02-04T20:13:11.579+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.579+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第54次, 总共288次
+2026-02-04T20:13:11.579+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.579+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第55次, 总共288次
+2026-02-04T20:13:11.580+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.580+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第56次, 总共288次
+2026-02-04T20:13:11.580+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.580+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第57次, 总共288次
+2026-02-04T20:13:11.580+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.580+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第58次, 总共288次
+2026-02-04T20:13:11.581+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.581+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第59次, 总共288次
+2026-02-04T20:13:11.581+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.581+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第60次, 总共288次
+2026-02-04T20:13:11.581+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.581+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第61次, 总共288次
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第62次, 总共288次
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第63次, 总共288次
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第64次, 总共288次
+2026-02-04T20:13:11.582+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.583+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第65次, 总共288次
+2026-02-04T20:13:11.583+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.583+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第66次, 总共288次
+2026-02-04T20:13:11.583+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.583+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第67次, 总共288次
+2026-02-04T20:13:11.583+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.584+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第68次, 总共288次
+2026-02-04T20:13:11.584+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.584+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第69次, 总共288次
+2026-02-04T20:13:11.584+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.584+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第70次, 总共288次
+2026-02-04T20:13:11.584+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.585+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第71次, 总共288次
+2026-02-04T20:13:11.585+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.585+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第72次, 总共288次
+2026-02-04T20:13:11.585+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.586+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第73次, 总共288次
+2026-02-04T20:13:11.586+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.586+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第74次, 总共288次
+2026-02-04T20:13:11.586+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.586+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第75次, 总共288次
+2026-02-04T20:13:11.587+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.587+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第76次, 总共288次
+2026-02-04T20:13:11.587+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.587+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第77次, 总共288次
+2026-02-04T20:13:11.587+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第78次, 总共288次
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第79次, 总共288次
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第80次, 总共288次
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第81次, 总共288次
+2026-02-04T20:13:11.588+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.589+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第82次, 总共288次
+2026-02-04T20:13:11.589+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.589+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第83次, 总共288次
+2026-02-04T20:13:11.589+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.589+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第84次, 总共288次
+2026-02-04T20:13:11.590+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.590+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第85次, 总共288次
+2026-02-04T20:13:11.590+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.590+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第86次, 总共288次
+2026-02-04T20:13:11.590+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.590+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第87次, 总共288次
+2026-02-04T20:13:11.591+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.591+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第88次, 总共288次
+2026-02-04T20:13:11.591+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.591+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第89次, 总共288次
+2026-02-04T20:13:11.591+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.591+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第90次, 总共288次
+2026-02-04T20:13:11.592+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.592+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第91次, 总共288次
+2026-02-04T20:13:11.592+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.592+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第92次, 总共288次
+2026-02-04T20:13:11.592+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第93次, 总共288次
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第94次, 总共288次
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第95次, 总共288次
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.593+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第96次, 总共288次
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第97次, 总共288次
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第98次, 总共288次
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第99次, 总共288次
+2026-02-04T20:13:11.594+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.595+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第100次, 总共288次
+2026-02-04T20:13:11.595+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.595+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第101次, 总共288次
+2026-02-04T20:13:11.595+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.595+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第102次, 总共288次
+2026-02-04T20:13:11.595+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.596+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第103次, 总共288次
+2026-02-04T20:13:11.596+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.596+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第104次, 总共288次
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第105次, 总共288次
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第106次, 总共288次
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第107次, 总共288次
+2026-02-04T20:13:11.597+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第108次, 总共288次
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第109次, 总共288次
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第110次, 总共288次
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.598+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第111次, 总共288次
+2026-02-04T20:13:11.599+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.599+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第112次, 总共288次
+2026-02-04T20:13:11.599+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.599+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第113次, 总共288次
+2026-02-04T20:13:11.599+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.599+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第114次, 总共288次
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第115次, 总共288次
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第116次, 总共288次
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第117次, 总共288次
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.600+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第118次, 总共288次
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第119次, 总共288次
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第120次, 总共288次
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第121次, 总共288次
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.601+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第122次, 总共288次
+2026-02-04T20:13:11.602+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.602+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第123次, 总共288次
+2026-02-04T20:13:11.602+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.602+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第124次, 总共288次
+2026-02-04T20:13:11.602+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.602+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第125次, 总共288次
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第126次, 总共288次
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第127次, 总共288次
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第128次, 总共288次
+2026-02-04T20:13:11.603+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第129次, 总共288次
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第130次, 总共288次
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第131次, 总共288次
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第132次, 总共288次
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第133次, 总共288次
+2026-02-04T20:13:11.604+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.605+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第134次, 总共288次
+2026-02-04T20:13:11.605+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.605+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第135次, 总共288次
+2026-02-04T20:13:11.605+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.605+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第136次, 总共288次
+2026-02-04T20:13:11.605+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第137次, 总共288次
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第138次, 总共288次
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第139次, 总共288次
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.606+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第140次, 总共288次
+2026-02-04T20:13:11.607+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.607+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第141次, 总共288次
+2026-02-04T20:13:11.607+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.607+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第142次, 总共288次
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第143次, 总共288次
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第144次, 总共288次
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第145次, 总共288次
+2026-02-04T20:13:11.608+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)10个
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70002直达时间:385, 直达距离:1997, 最晚上车:2025-07-29T12:18:01, 最晚下车:2025-07-29T12:27:38
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70001直达时间:493, 直达距离:3893, 最晚上车:2025-07-29T12:19:25, 最晚下车:2025-07-29T12:31:44
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70010直达时间:305, 直达距离:2324, 最晚上车:2025-07-29T12:18:30, 最晚下车:2025-07-29T12:26:07
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70006直达时间:240, 直达距离:2233, 最晚上车:2025-07-29T12:19:08, 最晚下车:2025-07-29T12:25:08
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70005直达时间:203, 直达距离:1778, 最晚上车:2025-07-29T12:15:54, 最晚下车:2025-07-29T12:20:58
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70004直达时间:378, 直达距离:3275, 最晚上车:2025-07-29T12:18:04, 最晚下车:2025-07-29T12:27:31
+2026-02-04T20:13:11.609+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70003直达时间:394, 直达距离:3066, 最晚上车:2025-07-29T12:15:57, 最晚下车:2025-07-29T12:25:48
+2026-02-04T20:13:11.610+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70009直达时间:119, 直达距离:1133, 最晚上车:2025-07-29T12:16:06, 最晚下车:2025-07-29T12:19:04
+2026-02-04T20:13:11.610+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70008直达时间:392, 直达距离:2977, 最晚上车:2025-07-29T12:19:38, 最晚下车:2025-07-29T12:29:26
+2026-02-04T20:13:11.610+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 订单od_70007直达时间:394, 直达距离:3066, 最晚上车:2025-07-29T12:16:51, 最晚下车:2025-07-29T12:26:42
+2026-02-04T20:13:11.610+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类] 自适应 OD 聚类, 样本平均距离: {:.0f}m, 动态半径: {:.0f}m
+2026-02-04T20:13:11.619+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类] OD 聚类完成, 聚类数量: 8
+2026-02-04T20:13:11.619+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 处理中, 订单数: 1
+2026-02-04T20:13:11.620+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 准备构建边...
+2026-02-04T20:13:11.620+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 车辆数: 15
+2026-02-04T20:13:11.620+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.624+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 订单关联图构建完成, 边数量: 0
+2026-02-04T20:13:11.624+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.640+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 车辆扩展完成, 边数量: 15
+2026-02-04T20:13:11.641+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 关联车辆数: 15
+2026-02-04T20:13:11.642+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] 开始 Tree Search
+2026-02-04T20:13:11.656+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.656+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.657+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70002 结果:
+2026-02-04T20:13:11.660+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 1, 已服务: 1, 未服务: 0
+2026-02-04T20:13:11.660+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.661+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_238: 服务 1 个订单, 路径长度: 2.39 km, 预计时间: 7.8 分钟
+2026-02-04T20:13:11.661+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_38889_zcg → link_9417_zcg → link_9406_zcg → link_38189_zcg → link_9412_zcg → link_38193_zcg → link_9411_zcg → link_38195_zcg → link_9352_zcg → link_9341_zcg → link_38128_zcg → link_9345_zcg → link_9335_zcg → link_38122_zcg → link_9324_zcg → link_38108_zcg → link_38169_zcg → link_38185_zcg → link_10241_zcg → link_38857_zcg → link_10224_zcg → link_38844_zcg → link_38845_zcg → link_11278_zcg → link_11275_zcg
+2026-02-04T20:13:11.661+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70002]
+2026-02-04T20:13:11.666+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_238 assigned 25 links. Total Path Time: 467.85537777777773 sec. Current Time: 43500
+2026-02-04T20:13:11.666+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_238 已接收任务, 路径长度: 25 路段
+2026-02-04T20:13:11.667+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-0] Tree Search 完成
+2026-02-04T20:13:11.667+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 处理中, 订单数: 1
+2026-02-04T20:13:11.667+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 准备构建边...
+2026-02-04T20:13:11.667+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 车辆数: 15
+2026-02-04T20:13:11.667+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.668+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 订单关联图构建完成, 边数量: 0
+2026-02-04T20:13:11.668+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.679+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 车辆扩展完成, 边数量: 9
+2026-02-04T20:13:11.679+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 关联车辆数: 9
+2026-02-04T20:13:11.680+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] 开始 Tree Search
+2026-02-04T20:13:11.681+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.681+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.682+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70001 结果:
+2026-02-04T20:13:11.682+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 1, 已服务: 1, 未服务: 0
+2026-02-04T20:13:11.682+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.682+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_233: 服务 1 个订单, 路径长度: 6.41 km, 预计时间: 13.7 分钟
+2026-02-04T20:13:11.682+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_10212_zcg → link_38832_zcg → link_10244_zcg → link_10234_zcg → link_8860_zcg → link_8855_zcg → link_37780_zcg → link_50937_zcg → link_24720_zcg → link_8718_zcg → link_8715_zcg → link_1768_zcg → link_1490_zcg → link_1421_zcg → link_32711_zcg → link_32713_zcg → link_8445_zcg → link_37501_zcg → link_37529_zcg → link_1756_zcg → link_1622_zcg → link_32769_zcg → link_1621_zcg → link_32770_zcg → link_32836_zcg → link_8492_zcg → link_8446_zcg → link_37500_zcg → link_1423_zcg → link_1418_zcg → link_32712_zcg → link_1662_zcg → link_32786_zcg → link_32818_zcg → link_1776_zcg → link_25296_zcg → link_25294_zcg → link_11094_zcg → link_39615_zcg → link_25291_zcg → link_11099_zcg → link_39620_zcg → link_51190_zcg → link_8650_zcg → link_8634_zcg → link_37634_zcg → link_37639_zcg → link_10253_zcg → link_38869_zcg → link_8879_zcg → link_37800_zcg → link_9102_zcg → link_1742_zcg → link_1685_zcg → link_1684_zcg → link_8573_zcg → link_8572_zcg → link_8485_zcg → link_8484_zcg → link_10349_zcg
+2026-02-04T20:13:11.683+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70001]
+2026-02-04T20:13:11.683+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_233 assigned 60 links. Total Path Time: 824.8605333333334 sec. Current Time: 43500
+2026-02-04T20:13:11.683+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_233 已接收任务, 路径长度: 60 路段
+2026-02-04T20:13:11.683+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-1] Tree Search 完成
+2026-02-04T20:13:11.684+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 处理中, 订单数: 1
+2026-02-04T20:13:11.684+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 准备构建边...
+2026-02-04T20:13:11.684+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 车辆数: 15
+2026-02-04T20:13:11.684+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.684+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 订单关联图构建完成, 边数量: 0
+2026-02-04T20:13:11.684+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.692+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 车辆扩展完成, 边数量: 15
+2026-02-04T20:13:11.693+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 关联车辆数: 15
+2026-02-04T20:13:11.693+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] 开始 Tree Search
+2026-02-04T20:13:11.695+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.695+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.696+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70010 结果:
+2026-02-04T20:13:11.696+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 1, 已服务: 1, 未服务: 0
+2026-02-04T20:13:11.696+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.696+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_233: 服务 1 个订单, 路径长度: 2.76 km, 预计时间: 6.1 分钟
+2026-02-04T20:13:11.696+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_10212_zcg → link_38832_zcg → link_10244_zcg → link_10234_zcg → link_8860_zcg → link_8855_zcg → link_37780_zcg → link_50937_zcg → link_24720_zcg → link_8718_zcg → link_8715_zcg → link_1768_zcg → link_1490_zcg → link_1421_zcg → link_32711_zcg → link_32713_zcg → link_8445_zcg → link_37501_zcg → link_37529_zcg → link_37571_zcg → link_42914_zcg → link_42915_zcg → link_42916_zcg → link_42917_zcg → link_15088_zcg → link_42918_zcg → link_43513_zcg
+2026-02-04T20:13:11.697+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70010]
+2026-02-04T20:13:11.697+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_233 assigned 27 links. Total Path Time: 366.9262 sec. Current Time: 43500
+2026-02-04T20:13:11.697+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_233 已接收任务, 路径长度: 27 路段
+2026-02-04T20:13:11.697+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-2] Tree Search 完成
+2026-02-04T20:13:11.697+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 处理中, 订单数: 2
+2026-02-04T20:13:11.698+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 准备构建边...
+2026-02-04T20:13:11.698+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 车辆数: 15
+2026-02-04T20:13:11.698+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.705+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 订单关联图构建完成, 边数量: 2
+2026-02-04T20:13:11.705+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.715+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 车辆扩展完成, 边数量: 30
+2026-02-04T20:13:11.715+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 关联车辆数: 15
+2026-02-04T20:13:11.715+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] 开始 Tree Search
+2026-02-04T20:13:11.729+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.730+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.730+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70006 结果:
+2026-02-04T20:13:11.730+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 2, 已服务: 2, 未服务: 0
+2026-02-04T20:13:11.730+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.731+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_236: 服务 2 个订单, 路径长度: 3.93 km, 预计时间: 8.1 分钟
+2026-02-04T20:13:11.731+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_10224_zcg → link_38844_zcg → link_38845_zcg → link_11277_zcg → link_39791_zcg → link_8762_zcg → link_8761_zcg → link_37719_zcg → link_11272_zcg → link_39788_zcg → link_1702_zcg → link_32808_zcg → link_1416_zcg → link_1415_zcg → link_24714_zcg → link_1611_zcg → link_1608_zcg → link_8718_zcg → link_8715_zcg → link_1768_zcg → link_1490_zcg → link_1421_zcg → link_32711_zcg → link_32713_zcg → link_8445_zcg → link_37501_zcg → link_37529_zcg → link_1756_zcg → link_1622_zcg → link_32769_zcg → link_32840_zcg → link_15094_zcg → link_1779_zcg → link_1778_zcg → link_11819_zcg → link_15748_zcg
+2026-02-04T20:13:11.731+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70006, od_70004]
+2026-02-04T20:13:11.732+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_236 assigned 36 links. Total Path Time: 483.78784444444443 sec. Current Time: 43500
+2026-02-04T20:13:11.732+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_236 已接收任务, 路径长度: 36 路段
+2026-02-04T20:13:11.732+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-3] Tree Search 完成
+2026-02-04T20:13:11.732+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 处理中, 订单数: 1
+2026-02-04T20:13:11.732+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 准备构建边...
+2026-02-04T20:13:11.732+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 车辆数: 15
+2026-02-04T20:13:11.732+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.733+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 订单关联图构建完成, 边数量: 0
+2026-02-04T20:13:11.733+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.739+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 车辆扩展完成, 边数量: 15
+2026-02-04T20:13:11.740+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 关联车辆数: 15
+2026-02-04T20:13:11.740+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] 开始 Tree Search
+2026-02-04T20:13:11.741+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.741+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.741+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70005 结果:
+2026-02-04T20:13:11.741+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 1, 已服务: 1, 未服务: 0
+2026-02-04T20:13:11.741+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.741+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_236: 服务 1 个订单, 路径长度: 2.59 km, 预计时间: 6.2 分钟
+2026-02-04T20:13:11.742+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_10224_zcg → link_38844_zcg → link_38845_zcg → link_11278_zcg → link_39794_zcg → link_18864_zcg → link_45833_zcg → link_45837_zcg → link_56899_zcg → link_18867_zcg → link_18866_zcg → link_1823_zcg → link_32856_zcg → link_37872_zcg → link_38164_zcg → link_9006_zcg → link_9004_zcg → link_9005_zcg → link_9343_zcg → link_38127_zcg → link_38137_zcg → link_9413_zcg → link_38193_zcg → link_9643_zcg
+2026-02-04T20:13:11.742+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70005]
+2026-02-04T20:13:11.742+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_236 assigned 24 links. Total Path Time: 370.00377777777777 sec. Current Time: 43500
+2026-02-04T20:13:11.742+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_236 已接收任务, 路径长度: 24 路段
+2026-02-04T20:13:11.742+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-4] Tree Search 完成
+2026-02-04T20:13:11.742+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 处理中, 订单数: 2
+2026-02-04T20:13:11.743+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 准备构建边...
+2026-02-04T20:13:11.743+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 车辆数: 15
+2026-02-04T20:13:11.743+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.748+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 订单关联图构建完成, 边数量: 2
+2026-02-04T20:13:11.748+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.750+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 车辆扩展完成, 边数量: 30
+2026-02-04T20:13:11.750+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 关联车辆数: 15
+2026-02-04T20:13:11.750+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] 开始 Tree Search
+2026-02-04T20:13:11.756+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.757+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.757+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70003 结果:
+2026-02-04T20:13:11.757+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 2, 已服务: 2, 未服务: 0
+2026-02-04T20:13:11.757+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.757+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_217: 服务 2 个订单, 路径长度: 3.30 km, 预计时间: 7.4 分钟
+2026-02-04T20:13:11.757+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_8879_zcg → link_37800_zcg → link_9102_zcg → link_1742_zcg → link_1685_zcg → link_1683_zcg → link_1646_zcg → link_1644_zcg → link_8864_zcg → link_8863_zcg → link_8825_zcg → link_37751_zcg → link_37776_zcg → link_37786_zcg → link_8854_zcg → link_37780_zcg → link_50937_zcg → link_24720_zcg → link_8718_zcg → link_8715_zcg → link_1768_zcg → link_1490_zcg → link_1421_zcg → link_32711_zcg → link_32713_zcg → link_8445_zcg → link_37501_zcg → link_37529_zcg → link_1756_zcg → link_1622_zcg → link_32769_zcg
+2026-02-04T20:13:11.758+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70003, od_70007]
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_217 assigned 31 links. Total Path Time: 446.65304444444445 sec. Current Time: 43500
+2026-02-04T20:13:11.758+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_217 已接收任务, 路径长度: 31 路段
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-5] Tree Search 完成
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 处理中, 订单数: 1
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 准备构建边...
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 车辆数: 15
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 订单关联图构建完成, 边数量: 0
+2026-02-04T20:13:11.758+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.760+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 车辆扩展完成, 边数量: 15
+2026-02-04T20:13:11.761+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 关联车辆数: 15
+2026-02-04T20:13:11.761+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] 开始 Tree Search
+2026-02-04T20:13:11.762+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.762+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.762+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70009 结果:
+2026-02-04T20:13:11.763+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 1, 已服务: 1, 未服务: 0
+2026-02-04T20:13:11.763+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.763+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_217: 服务 1 个订单, 路径长度: 1.29 km, 预计时间: 2.6 分钟
+2026-02-04T20:13:11.763+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_8879_zcg → link_37800_zcg → link_9102_zcg → link_8864_zcg → link_8863_zcg → link_8825_zcg → link_1678_zcg → link_1677_zcg → link_10242_zcg → link_8688_zcg → link_37678_zcg → link_38847_zcg → link_1700_zcg
+2026-02-04T20:13:11.764+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70009]
+2026-02-04T20:13:11.764+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_217 assigned 13 links. Total Path Time: 156.4217111111111 sec. Current Time: 43500
+2026-02-04T20:13:11.764+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_217 已接收任务, 路径长度: 13 路段
+2026-02-04T20:13:11.764+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-6] Tree Search 完成
+2026-02-04T20:13:11.764+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 处理中, 订单数: 1
+2026-02-04T20:13:11.764+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 准备构建边...
+2026-02-04T20:13:11.764+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 车辆数: 15
+2026-02-04T20:13:11.765+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 正在构建订单关联图 (RR)...
+2026-02-04T20:13:11.765+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 订单关联图构建完成, 边数量: 0
+2026-02-04T20:13:11.765+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 正在将车辆加入图中 (RV Extension)...
+2026-02-04T20:13:11.769+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 车辆扩展完成, 边数量: 9
+2026-02-04T20:13:11.769+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 关联车辆数: 9
+2026-02-04T20:13:11.769+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] 开始 Tree Search
+2026-02-04T20:13:11.770+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : ==================== 聚类匹配结果 ====================
+2026-02-04T20:13:11.770+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 全局未服务订单数量: 0
+2026-02-04T20:13:11.771+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    : 
+聚类 od_70008 结果:
+2026-02-04T20:13:11.771+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   订单总数: 1, 已服务: 1, 未服务: 0
+2026-02-04T20:13:11.771+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :   车辆分配详情:
+2026-02-04T20:13:11.771+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :     - 车辆 drt_233: 服务 1 个订单, 路径长度: 5.49 km, 预计时间: 12.0 分钟
+2026-02-04T20:13:11.771+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       路径: link_10212_zcg → link_38832_zcg → link_10244_zcg → link_10234_zcg → link_8860_zcg → link_8855_zcg → link_37780_zcg → link_50937_zcg → link_24720_zcg → link_8718_zcg → link_8715_zcg → link_1768_zcg → link_1490_zcg → link_1421_zcg → link_32711_zcg → link_32713_zcg → link_8445_zcg → link_37501_zcg → link_37529_zcg → link_1756_zcg → link_1622_zcg → link_32769_zcg → link_1621_zcg → link_32770_zcg → link_32836_zcg → link_8492_zcg → link_8446_zcg → link_37500_zcg → link_1423_zcg → link_1418_zcg → link_32712_zcg → link_1662_zcg → link_32786_zcg → link_32818_zcg → link_1776_zcg → link_25296_zcg → link_25294_zcg → link_11094_zcg → link_39615_zcg → link_25291_zcg → link_11099_zcg → link_39620_zcg → link_51190_zcg → link_8650_zcg → link_8634_zcg → link_37634_zcg → link_37639_zcg → link_10253_zcg → link_38869_zcg → link_8879_zcg → link_37800_zcg → link_9102_zcg → link_1742_zcg → link_1685_zcg → link_1683_zcg → link_1646_zcg
+2026-02-04T20:13:11.772+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.sdk.model.graph.OrderVehicleMatcher    :       订单: [od_70008]
+2026-02-04T20:13:11.773+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : DEBUG_TRACE: Vehicle drt_233 assigned 56 links. Total Path Time: 722.8140888888889 sec. Current Time: 43500
+2026-02-04T20:13:11.773+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : 车辆 drt_233 已接收任务, 路径长度: 56 路段
+2026-02-04T20:13:11.773+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [聚类-7] Tree Search 完成
+2026-02-04T20:13:11.773+08:00  INFO 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : ------------ step finished ------------------
+2026-02-04T20:13:11.773+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第146次, 总共288次
+2026-02-04T20:13:11.773+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.777+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第147次, 总共288次
+2026-02-04T20:13:11.777+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.785+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第148次, 总共288次
+2026-02-04T20:13:11.785+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.786+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第149次, 总共288次
+2026-02-04T20:13:11.786+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.786+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第150次, 总共288次
+2026-02-04T20:13:11.786+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.786+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第151次, 总共288次
+2026-02-04T20:13:11.786+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第152次, 总共288次
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第153次, 总共288次
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第154次, 总共288次
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第155次, 总共288次
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第156次, 总共288次
+2026-02-04T20:13:11.787+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.788+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第157次, 总共288次
+2026-02-04T20:13:11.788+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.788+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第158次, 总共288次
+2026-02-04T20:13:11.788+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.788+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第159次, 总共288次
+2026-02-04T20:13:11.788+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第160次, 总共288次
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第161次, 总共288次
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第162次, 总共288次
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.789+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第163次, 总共288次
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第164次, 总共288次
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第165次, 总共288次
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第166次, 总共288次
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.790+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第167次, 总共288次
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第168次, 总共288次
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第169次, 总共288次
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第170次, 总共288次
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.791+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第171次, 总共288次
+2026-02-04T20:13:11.792+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.792+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第172次, 总共288次
+2026-02-04T20:13:11.792+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.792+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第173次, 总共288次
+2026-02-04T20:13:11.792+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.792+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第174次, 总共288次
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第175次, 总共288次
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第176次, 总共288次
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第177次, 总共288次
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.793+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第178次, 总共288次
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第179次, 总共288次
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第180次, 总共288次
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第181次, 总共288次
+2026-02-04T20:13:11.794+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.795+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第182次, 总共288次
+2026-02-04T20:13:11.795+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.795+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第183次, 总共288次
+2026-02-04T20:13:11.795+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.795+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第184次, 总共288次
+2026-02-04T20:13:11.795+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第185次, 总共288次
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第186次, 总共288次
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第187次, 总共288次
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第188次, 总共288次
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.796+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第189次, 总共288次
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第190次, 总共288次
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第191次, 总共288次
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第192次, 总共288次
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第193次, 总共288次
+2026-02-04T20:13:11.797+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第194次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第195次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第196次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第197次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第198次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第199次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第200次, 总共288次
+2026-02-04T20:13:11.798+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第201次, 总共288次
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第202次, 总共288次
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第203次, 总共288次
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第204次, 总共288次
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第205次, 总共288次
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第206次, 总共288次
+2026-02-04T20:13:11.799+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第207次, 总共288次
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第208次, 总共288次
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第209次, 总共288次
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第210次, 总共288次
+2026-02-04T20:13:11.800+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第211次, 总共288次
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第212次, 总共288次
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第213次, 总共288次
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第214次, 总共288次
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第215次, 总共288次
+2026-02-04T20:13:11.801+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第216次, 总共288次
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第217次, 总共288次
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第218次, 总共288次
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第219次, 总共288次
+2026-02-04T20:13:11.802+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第220次, 总共288次
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第221次, 总共288次
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第222次, 总共288次
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第223次, 总共288次
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第224次, 总共288次
+2026-02-04T20:13:11.803+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第225次, 总共288次
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第226次, 总共288次
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第227次, 总共288次
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第228次, 总共288次
+2026-02-04T20:13:11.804+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.805+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第229次, 总共288次
+2026-02-04T20:13:11.805+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.805+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第230次, 总共288次
+2026-02-04T20:13:11.805+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.805+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第231次, 总共288次
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第232次, 总共288次
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第233次, 总共288次
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第234次, 总共288次
+2026-02-04T20:13:11.806+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第235次, 总共288次
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第236次, 总共288次
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第237次, 总共288次
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.807+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第238次, 总共288次
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第239次, 总共288次
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第240次, 总共288次
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第241次, 总共288次
+2026-02-04T20:13:11.808+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第242次, 总共288次
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第243次, 总共288次
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第244次, 总共288次
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第245次, 总共288次
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第246次, 总共288次
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.809+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第247次, 总共288次
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第248次, 总共288次
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第249次, 总共288次
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第250次, 总共288次
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.810+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第251次, 总共288次
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第252次, 总共288次
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第253次, 总共288次
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第254次, 总共288次
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.811+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第255次, 总共288次
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第256次, 总共288次
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第257次, 总共288次
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第258次, 总共288次
+2026-02-04T20:13:11.812+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第259次, 总共288次
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第260次, 总共288次
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第261次, 总共288次
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第262次, 总共288次
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第263次, 总共288次
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第264次, 总共288次
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.813+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第265次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第266次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第267次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第268次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第269次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第270次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第271次, 总共288次
+2026-02-04T20:13:11.814+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第272次, 总共288次
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第273次, 总共288次
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第274次, 总共288次
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第275次, 总共288次
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第276次, 总共288次
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.815+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第277次, 总共288次
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第278次, 总共288次
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第279次, 总共288次
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第280次, 总共288次
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第281次, 总共288次
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.816+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第282次, 总共288次
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第283次, 总共288次
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第284次, 总共288次
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第285次, 总共288次
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第286次, 总共288次
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.817+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第287次, 总共288次
+2026-02-04T20:13:11.818+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.818+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 第288次, 总共288次
+2026-02-04T20:13:11.818+08:00  WARN 20156 --- [http-nio-9900-exec-3] drt.server.controller.OrderController    : [时间窗] 待处理订单(含积压)0个
+2026-02-04T20:13:11.818+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : ==================== 最终统计指标 ====================
+2026-02-04T20:13:11.818+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 订单服务量: 10
+2026-02-04T20:13:11.818+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 乘客平均等待时间: 4.46 分钟
+2026-02-04T20:13:11.818+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 乘客平均车内时间: 5.68 分钟
+2026-02-04T20:13:11.819+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 乘客平均出行距离: 2.11 千米
+2026-02-04T20:13:11.819+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 使用车辆数量: 4
+2026-02-04T20:13:11.819+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 空驶率 (时间): 28.31%
+2026-02-04T20:13:11.819+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : 载客里程: 16.83 千米
+2026-02-04T20:13:11.819+08:00  INFO 20156 --- [http-nio-9900-exec-3] d.s.c.OrderController$SimulationStats    : ====================================================

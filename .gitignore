@@ -1,0 +1,43 @@
+# Logs and runtime output
+logs/
+**/logs/
+*.log
+*.log.*
+*.gz
+
+# Maven / Java build output
+target/
+**/target/
+build/
+**/build/
+*.class
+
+# IDE and editor files
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+.vs/
+*.iml
+*.ipr
+*.iws
+
+# OS-generated junk
+.DS_Store
+**/.DS_Store
+__MACOSX/
+**/__MACOSX/
+._*
+
+# Office temp files
+~$*
+
+# Local caches / machine-specific files
+.m2/
+*.tmp
+*.temp
+.git.bak/
+**/.git.bak/
+
+# Local binaries
+*.exe
