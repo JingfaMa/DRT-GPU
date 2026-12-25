@@ -1,0 +1,27 @@
+
+#ifndef _DRT_GPU_REQUEST_H_
+#define _DRT_GPU_REQUEST_H_
+
+#include "gpu/types.h"
+#include "gpu/event.h"
+
+#ifdef __cplusplus
+namespace drt_gpu {
+#endif
+
+  /*
+   * `u64' is used as time's type. Time's unit is determined to be second.
+   */
+  struct __attribute__((packed,aligned(1))) Request {
+    u32 id; /* All requests are identified by `id'. */
+    struct Pickup pickup;
+    struct Dropoff dropoff;
+  };
+
+#ifdef __cplusplus
+} /* namespace drt_gpu */
+#ifndef DRT_SRC3_HOST
+using drt_gpu::Request;
+#endif
+#endif
+#endif /* _DRT_GPU_REQUEST_H_ */

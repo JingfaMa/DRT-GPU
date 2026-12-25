@@ -1,0 +1,113 @@
+#ifndef _DRT_GRAPH_OPS_CLH_
+#define _DRT_GRAPH_OPS_CLH_
+#include "rrv.h"
+
+/* Give the first num % 64 lanes one extra entry. The 64 disjoint
+ * slices cover [0, num), including the final partial block. */
+static inline u32 scanStart(u32 const num, u32 const i)
+{
+  return (num / 64) * i + min(i, num % 64);
+}
+
+/* Return the group total and the exclusive offset for this slice. */
+static inline u64 scanParts(u64 sum, u32 const num, local u64 sums[2][64], u64 *offset)
+{
+  u32 const i = (u32)get_local_id(0);
+  u32 const used = min(num, 64u);
+  sums[0][i] = sum;
+  barrier(CLK_LOCAL_MEM_FENCE);
+  u32 bank = 0;
+  for (u32 step = 1; step < used; step <<= 1) {
+    sum += i >= step ? sums[bank][i - step] : 0;
+    bank ^= 1;
+    sums[bank][i] = sum;
+    barrier(CLK_LOCAL_MEM_FENCE);
+  }
+  *offset = i ? sums[bank][i - 1] : 0;
+  return used ? sums[bank][used - 1] : 0;
+}
+
+/* Exclusive scan for both the first RR-V layer and Beam Search. */
+static inline u64 scanSlice(global u32 const *counts, u32 const num,
+                            global u32 *offsets, local u64 sums[2][64])
+{
+  u32 const i = (u32)get_local_id(0);
+  u32 const base = scanStart(num, i), end = scanStart(num, i + 1);
+  u64 sum = 0, offset;
+  for (u32 j = base; j < end; ++ j)
+    sum += counts[j];
+  u64 const total = scanParts(sum, num, sums, &offset);
+  for (u32 j = base; j < end; ++ j) {
+    offsets[j] = (u32)offset;
+    offset += counts[j];
+  }
+  return total;
+}
+
+/* Field 0 counts Full tasks, field 1 counts surviving parents. */
+__attribute__ ((reqd_work_group_size(64, 1, 1)))
+kernel void scanCounts
+(global u32 const *counts, u32 const num, global u32 *offsets,
+ u32 const field, global u32 *ctrl)
+{
+  local u64 sums[2][64];
+  u64 const total = scanSlice(counts, num, offsets, sums);
+  if (!get_local_id(0)) {
+    if (total > (u64)(-1u))
+      atomic_or(ctrl + 2, SEARCH_OVERFLOW);
+    ctrl[field] = ctrl[2] & SEARCH_OVERFLOW ? 0 : (u32)total;
+  }
+}
+
+/* Independent tiles, then a scan of their sums, followed
+ * by one offset addition per word. Overflow invalidates all offsets. */
+__attribute__ ((reqd_work_group_size(64, 1, 1)))
+kernel void scanBlocks
+(global u32 const *counts, u32 const num, global u32 *offsets,
+ global u32 *totals, global u32 *ctrl)
+{
+  local u64 sums[2][64];
+  u32 const block = (u32)get_group_id(0);
+  u32 const base = block * DRT_SCAN_BLOCK;
+  u64 const total = scanSlice(counts + base, min(num - base, DRT_SCAN_BLOCK),
+                              offsets + base, sums);
+  if (!get_local_id(0)) {
+    if (total > (u64)(-1u))
+      atomic_or(ctrl + 2, SEARCH_OVERFLOW);
+    totals[block] = (u32)total;
+  }
+}
+
+kernel void addBlockOffsets(global u32 *offsets, global u32 const *bases, u32 const num)
+{
+  u64 const i = get_global_id(0);
+  if (i < num)
+    offsets[i] += bases[i / DRT_SCAN_BLOCK];
+}
+
+/* (4) Sorted tasks give every vehicle its own disjoint slice of order.
+ * Find its first task by binary search and skip rejected insertions.
+ */
+kernel void groupNodes
+(global struct FullTask const *tasks, global i32 const *status,
+ u32 const num, u32 const nvehs, global u32 *order, global struct SearchRange *ranges)
+{
+  if (get_global_id(0) >= nvehs)
+    return;
+  u32 const veh = (u32)get_global_id(0);
+  u32 lo = 0, hi = num;
+  while (lo < hi) {
+    u32 const mid = lo + (hi - lo) / 2;
+    if (tasks[mid].veh < veh)
+      lo = mid + 1;
+    else
+      hi = mid;
+  }
+  struct SearchRange range = {lo, 0};
+  for (u32 i = lo; i < num && tasks[i].veh == veh; ++ i)
+    if (status[i] == DRT_INSERT_OK)
+      order[lo + range.sz ++] = i;
+  ranges[veh] = range;
+}
+
+#endif /* _DRT_GRAPH_OPS_CLH_ */

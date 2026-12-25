@@ -1,0 +1,92 @@
+#ifndef _DRT_RRV_CLH_
+#define _DRT_RRV_CLH_
+
+#include "rrv.h"
+#include "insertion.clh"
+
+#ifdef __OPENCL_C_VERSION__
+#define SEARCH_GLOBAL __global
+#else
+#define SEARCH_GLOBAL
+#endif
+
+/*
+ * Algorithm 11 -- vehicle-rooted expansion and search.
+ * Private view of one read-only layer. Construct it inside a work-item.
+ * sz is the number of slots. Only indices in order refer to live nodes.
+ * A range refers to one vehicle at one depth. Its indices must be unique.
+ */
+struct SearchLayer {
+  SEARCH_GLOBAL struct SearchNode const *nodes;
+  SEARCH_GLOBAL u32 const *served;
+  u32 sz;
+};
+
+/* One task for each bit that survived the Fast check. */
+static inline void rrvTask(struct Vehicle const v, u32 const row, u32 const req,
+                           u32 const col, struct FullTask *task, struct SearchTask *link)
+{
+  task->veh = row;
+  task->req = req;
+  task->parent = v.route;
+  link->parent = DRT_SEARCH_ROOT;
+  link->col = col;
+}
+
+static inline u32 rrvErrors(u32 const missing, u32 const invalid)
+{
+  return (missing ? SEARCH_MISSING : 0u) | (invalid ? SEARCH_INVALID : 0u);
+}
+
+/* (2) Lines 5--7 and 14--17. Each successful FullTask owns one output
+ * node and one bitmap row. Keep result.route in buildFullGroup's event pool.
+ * A root insertion needs no preceding layer. Do not publish failed rows.
+ */
+static inline i32 searchMakeNode(struct SearchConfig const cfg, struct SearchLayer const *prev,
+                                 SEARCH_GLOBAL u32 const *members, struct FullTask const task,
+                                 struct SearchTask const link, i32 const status,
+                                 struct InsertionResult const result, u32 const nstops,
+                                 SEARCH_GLOBAL struct SearchNode *nodes,
+                                 SEARCH_GLOBAL u32 *served, u32 const slots, u32 const i)
+{
+  if (status != DRT_INSERT_OK)
+    return status;
+  if (result.valid != 1 || i >= slots || task.veh >= cfg.nvehs || link.col >= cfg.num ||
+      result.req != task.req || task.req != members[link.col] ||
+      (u64)task.parent.sz + 2 != result.route.sz ||
+      (u64)result.route.first + result.route.sz > nstops ||
+      !compatible(result.pos, task.parent.sz))
+    return DRT_INSERT_INVALID;
+
+  u32 const root = link.parent == DRT_SEARCH_ROOT;
+  u32 const words = searchWords(cfg.num);
+  struct SearchNode child = {task.veh, 1, result.route, result.detour};
+  if (!root) {
+    if (!prev || link.parent >= prev->sz)
+      return DRT_INSERT_INVALID;
+    struct SearchNode const p = prev->nodes[link.parent];
+    if (p.veh != task.veh || !p.sz || p.sz >= cfg.num ||
+        p.route.first != task.parent.first || p.route.sz != task.parent.sz ||
+        searchBit(prev->served, cfg.num, link.parent, link.col))
+      return DRT_INSERT_INVALID;
+    i64 const high = (i64)(((u64)-1) >> 1);
+    if ((p.cost > 0 && child.cost > high - p.cost) ||
+        (p.cost < 0 && child.cost < -high - 1 - p.cost))
+      return DRT_INSERT_INVALID;
+    child.sz = p.sz + 1;
+    child.cost += p.cost;
+  }
+  for (u32 k = 0; k < words; ++ k) {
+    u32 word = root ? 0 : prev->served[(u64)link.parent * words + k];
+    if (k == link.col / 32)
+      word |= 1u << (link.col % 32);
+    if (k + 1 == words && cfg.num % 32)
+      word &= (1u << (cfg.num % 32)) - 1u;
+    served[(u64)i * words + k] = word;
+  }
+  nodes[i] = child;
+  return DRT_INSERT_OK;
+}
+
+#undef SEARCH_GLOBAL
+#endif /* _DRT_RRV_CLH_ */

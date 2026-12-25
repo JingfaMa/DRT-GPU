@@ -1,0 +1,17 @@
+# Local builds and test outputs
+/build/
+/reports/
+*.o
+*.a
+*.so
+*.dylib
+*.dSYM/
+*.log
+*.pyc
+__pycache__/
+
+# Local editors and macOS
+.DS_Store
+._*
+.idea/
+.vscode/

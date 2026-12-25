@@ -1,0 +1,572 @@
+
+#ifndef _DRT_INSERTION_CLH_
+#define _DRT_INSERTION_CLH_
+
+#include "gpu/request.h"
+#include "insertion.h"
+
+#ifdef __OPENCL_C_VERSION__
+#define DRT_GLOBAL __global
+#else
+#include <stdbool.h>
+#define DRT_GLOBAL
+#endif
+
+/* Algorithm 5. Gap sz is TAIL, even for an empty route. */
+static inline struct Position initPosition(u32 const sz) {
+  u32 const gap = sz == 0 ? 0 : DRT_POS_NONE;
+  struct Position pos = {gap, gap};
+  return pos;
+}
+
+/* Algorithm 7. Both gaps are relative to the unmodified parent route. */
+static inline bool compatible(struct Position const pos, u32 const sz) {
+  return pos.pu != DRT_POS_NONE && pos.drop != DRT_POS_NONE &&
+         pos.pu <= pos.drop && pos.drop <= sz;
+}
+
+/* Algorithm 6. Compare with DRT_INSERT_OK explicitly. Errors are negative. */
+#define DRT_INSERT_OK           1
+#define DRT_INSERT_REJECT       0
+#define DRT_INSERT_MISSING    (-1)
+#define DRT_INSERT_INVALID    (-2)
+
+#define DRT_CHECK_FAST 0u
+#define DRT_CHECK_FULL 1u
+
+/* Private views, built by each work-item from the kernel arguments. */
+struct InsertionData {
+  DRT_GLOBAL struct InsertionRequest const *reqs;
+  DRT_GLOBAL struct RequestState const *states;
+  DRT_GLOBAL struct Stop const *stops;
+  DRT_GLOBAL u32 const *times;
+  u32 nreqs, nstops; /* sizes of reqs (also states) and stops */
+  u32 veh; /* row in the vehicle-to-pickup block */
+  u64 ntimes;
+  struct TimeLayout layout;
+};
+
+struct InsertionCheck {
+  u32 req; /* candidate request index */
+  u32 mode; /* DRT_CHECK_FAST or DRT_CHECK_FULL */
+  u32 Tk, Tmax; /* scheduling time and planning horizon in seconds */
+  u32 phi_num, phi_den; /* onboard detour factor as a ratio */
+  u32 dir_ok; /* directional filter supplied by the host for Cfast */
+};
+
+struct InsertionCursor {
+  u32 t; /* departure time from the preceding event */
+  u32 load; /* seats occupied at that time */
+};
+
+/* No road search and no binary search in the kernel. Stop.req and
+ * Stop.kind survive all parent/child copies made by Algorithm 11.
+ */
+static inline u32 timeKey(struct InsertionData const *d, struct Stop const e) {
+  if (e.req >= d->nreqs || !d->reqs || e.kind > DRT_STOP_DROPOFF)
+    return DRT_NO_KEY;
+  return e.kind == DRT_STOP_PICKUP ? d->reqs[e.req].pu : d->reqs[e.req].drop;
+}
+
+/* Directed candidate legs are indexed by physical endpoint. Equal
+ * endpoints cost zero. This table only contains CPU-supplied times. */
+static inline u32 endpointLeg(struct InsertionData const *d, u32 from, u32 to) {
+  struct TimeLayout const t = d->layout;
+  u32 const a = d->times[t.pair + from], b = d->times[t.pair + to];
+  if (a == b)
+    return 0;
+  u64 const at = t.pair + (u64)2 * t.groups + timePair(t.nodes, a, b);
+  return at < d->ntimes ? d->times[at] : DRT_TIME_MISSING;
+}
+
+/* The format is uniform across the dispatch. Unreachable and long
+ * journeys remain u32 values, even when their index is only 8 bits. */
+static inline u32 pageValue(struct InsertionData const *d, u64 slot) {
+  if (!d->layout.codes)
+    return d->times[slot];
+  u32 const at = d->layout.codes + (u32)slot;
+  u32 const small = d->layout.pitch <= 257;
+  u32 const bits = small ? 8 : 16;
+  u32 const word = d->times[at >> (1 + small)];
+  u32 const key = (word >> ((at * bits) & 31u)) & ((1u << bits) - 1);
+  return d->times[key];
+}
+
+/* Only for the existing scalar safety path (long routes or blocked legs).
+ * Page slots: car->P, then [old incoming, S->P, P->S, S->D, D->S].
+ * The common cooperative path indexes by gap and needs no linear scan. */
+static inline u32 pageLeg(struct InsertionData const *d, u32 from, u32 to) {
+  struct TimeLayout const t = d->layout;
+  u32 const p = d->reqs[t.candidate].pu, q = p + 1;
+  if (from == DRT_CAR_KEY && to == p)
+    return pageValue(d, 0);
+  if (from == p && to == q)
+    return d->states[t.candidate].direct;
+  u32 prev = DRT_CAR_KEY;
+  for (u32 i = 0; i < t.parent.sz; ++ i) {
+    u32 const key = timeKey(d, d->stops[t.parent.first + i]);
+    u64 const at = 1 + 5ull * i;
+    if (to == key && from == prev) return pageValue(d, at);
+    if (from == key && (to == p || to == q)) return pageValue(d, at + 1 + 2 * (to == q));
+    if (to == key && (from == p || from == q)) return pageValue(d, at + 2 + 2 * (from == q));
+    prev = key;
+  }
+  return DRT_TIME_MISSING;
+}
+
+/* Only legs of a legal insertion are stored. Removing either new stop
+ * restores an original arc, or a connection to an earlier insertion.
+ */
+static inline i32 travelTime(struct InsertionData const *d, u32 const from,
+                             struct Stop const event, u32 *seconds) {
+  u32 const to = timeKey(d, event);
+  struct TimeLayout const t = d->layout;
+  u64 const first = (u64)t.groups * 2;
+  u64 const end = first + t.roots;
+  if (!seconds || end > DRT_NO_KEY)
+    return DRT_INSERT_INVALID;
+  if (from == DRT_NO_KEY || to == DRT_NO_KEY)
+    return DRT_INSERT_MISSING;
+  if (to >= end || (from != DRT_CAR_KEY && from >= end))
+    return DRT_INSERT_INVALID;
+
+  if (t.pitch) {
+    *seconds = pageLeg(d, from, to);
+    if (*seconds == DRT_TIME_MISSING) return DRT_INSERT_MISSING;
+    return *seconds == DRT_UNREACHABLE ? DRT_INSERT_REJECT : DRT_INSERT_OK;
+  }
+  u64 at;
+  if (from == DRT_CAR_KEY) {
+    if (to < first) {
+      if (to & 1u)
+        return DRT_INSERT_INVALID;
+      at = (u64)d->veh * t.groups + to / 2;
+      if (at >= t.route)
+        return DRT_INSERT_INVALID;
+    } else
+      at = t.route + (to - first);
+  } else if (from >= first && to >= first) {
+    /* Insertion never changes the order of the committed stops. */
+    if (to != from + 1)
+      return DRT_INSERT_INVALID;
+    at = t.route + (to - first);
+  } else if (from >= first || to >= first) {
+    /* [S->P, P->S, S->D, D->S] for a committed stop and an OD group. */
+    bool const reverse = to >= first;
+    u32 const key = reverse ? from : to;
+    u64 const stop = (reverse ? to : from) - first;
+    at = t.link + (stop * t.groups + key / 2) * 4 + 2 * (key & 1u) + reverse;
+  } else {
+    /* Two cluster events. The same request's direct leg is already
+     * in states[req].direct. Equal OD groups may be different requests. */
+    if (from == to) {
+      *seconds = 0;
+      return DRT_INSERT_OK;
+    }
+    /* A previous Search insertion can still have adjacent P and D.
+     * Its direct leg already exists, even without a diagonal record. */
+    if ((to & 1u) && from == to - 1) {
+      *seconds = d->states[event.req].direct;
+      if (*seconds == DRT_TIME_MISSING)
+        return DRT_INSERT_MISSING;
+      return *seconds == DRT_UNREACHABLE ? DRT_INSERT_REJECT : DRT_INSERT_OK;
+    }
+    if (t.nodes) {
+      *seconds = endpointLeg(d, from, to);
+      if (*seconds == DRT_TIME_MISSING) return DRT_INSERT_MISSING;
+      return *seconds == DRT_UNREACHABLE ? DRT_INSERT_REJECT : DRT_INSERT_OK;
+    }
+    if (from / 2 == to / 2)
+      at = t.pair + timeReverse(t.groups, from / 2);
+    else
+      at = t.pair + timePair(t.groups, from / 2, to / 2) * 4 +
+           2 * (from & 1u) + (to & 1u);
+  }
+  if (at >= d->ntimes)
+    return DRT_INSERT_MISSING;
+  if (!d->times)
+    return DRT_INSERT_INVALID;
+  *seconds = d->times[at];
+  if (*seconds == DRT_TIME_MISSING)
+    return DRT_INSERT_MISSING;
+  return *seconds == DRT_UNREACHABLE ? DRT_INSERT_REJECT : DRT_INSERT_OK;
+}
+
+/*
+ * Check a single event at a proposed gap. 'leg' starts at the cursor.
+ * For a dropoff, 'picked' is the pickup time on this trial route.
+ * For onboard riders actual_pickup takes precedence. No failed check
+ * changes the cursor. A caller may supply a leg without using a table.
+ */
+static inline i32 check(struct InsertionData const *d, struct InsertionCheck const *c,
+                       struct Vehicle const *v, struct Stop const e, u32 const leg,
+                       u32 const picked, struct InsertionCursor *cur) {
+  bool const full = c->mode == DRT_CHECK_FULL;
+  bool const added = e.req == c->req;
+  if ((!full && c->mode != DRT_CHECK_FAST) || c->req >= d->nreqs ||
+      e.req >= d->nreqs || !d->reqs || !d->states ||
+      e.kind > DRT_STOP_DROPOFF || cur->load > v->capacity ||
+      c->Tk == DRT_TIME_NONE || v->ready_t == DRT_TIME_NONE ||
+      cur->t == DRT_TIME_NONE || cur->t < c->Tk || cur->t < v->ready_t ||
+      (full && (!c->phi_den || c->Tmax == DRT_TIME_NONE)))
+    return DRT_INSERT_INVALID;
+
+  struct InsertionRequest const r = d->reqs[e.req];
+  struct RequestState const s = d->states[e.req];
+  if (!r.q || r.t == DRT_TIME_NONE)
+    return DRT_INSERT_INVALID;
+  /* No speculative memory reads. Missing data takes precedence over
+   * rejection, and Cfast ignores the direct times of old passengers. */
+  u32 const constrained = added | full;
+  u32 const missing = (leg == DRT_TIME_MISSING) |
+                      (constrained & (s.direct == DRT_TIME_MISSING));
+  u64 t = (u64)cur->t + leg; /* (8), also used to evaluate Cfast */
+  u32 const reject = (t >= DRT_TIME_NONE) | (leg == DRT_UNREACHABLE) |
+                     (added & !full & !c->dir_ok) |
+                     (constrained & (s.direct == DRT_UNREACHABLE));
+  if (missing | reject)
+    return missing ? DRT_INSERT_MISSING : DRT_INSERT_REJECT;
+  u32 load = cur->load;
+  if (e.kind == DRT_STOP_PICKUP) {
+    if (s.actual_pickup != DRT_TIME_NONE || r.q > v->capacity - load)
+      return DRT_INSERT_REJECT;
+    load += r.q;
+    t = t < r.t ? r.t : t; /* (10), wait if early */
+    /* DRT_TIME_NONE exceeds every valid pickup time. */
+    if ((constrained & (t > (u64)r.t + r.Wmax)) | (full & (t > s.latest_pickup)))
+      return DRT_INSERT_REJECT; /* (11), (13) */
+  } else {
+    if (r.q > load)
+      return DRT_INSERT_REJECT;
+    load -= r.q; /* (15), (16) */
+    if (s.actual_pickup != DRT_TIME_NONE) {
+      if (added || s.actual_pickup > cur->t)
+        return DRT_INSERT_INVALID;
+      if (full && (t - s.actual_pickup) * c->phi_den > (u64)c->phi_num * s.direct)
+        return DRT_INSERT_REJECT; /* (17) */
+    } else if (added || full) {
+      if (picked == DRT_TIME_NONE || picked > cur->t)
+        return DRT_INSERT_REJECT; /* (7) */
+      if (t - picked > (u64)s.direct + r.Dmax)
+        return DRT_INSERT_REJECT; /* (12), (14) */
+    }
+  }
+  if (full && t > (u64)c->Tk + c->Tmax)
+    return DRT_INSERT_REJECT; /* (9) */
+  cur->t = (u32)t;
+  cur->load = load;
+  return DRT_INSERT_OK;
+}
+
+/* Read the trial sequence without changing the parent. Both new events
+ * precede old event g when pu == drop == g. 'i' is a child index.
+ */
+static inline struct Stop trialStop(struct InsertionData const *d, struct Route const parent,
+                                    u32 const req, struct Position const pos, u32 const i) {
+  if (i == pos.pu || i == pos.drop + 1) {
+    struct Stop e = {req, i == pos.pu ? DRT_STOP_PICKUP : DRT_STOP_DROPOFF, DRT_TIME_NONE};
+    return e;
+  }
+  u32 const j = i - (i > pos.pu) - (i > pos.drop + 1);
+  return d->stops[parent.first + j];
+}
+
+/* Caller has checked the parent, the two positions, the output span
+ * and vehicle-to-pickup reachability. The scalar Full path does this
+ * once per task, not again for every (pickup, dropoff) trial. */
+static inline i32 replayInsertion(struct InsertionData const *d,
+                                 struct InsertionCheck const *c, struct Vehicle const *v,
+                                 struct Route const parent, struct Position const pos,
+                                 DRT_GLOBAL struct Stop *trial) {
+  bool const full = c->mode == DRT_CHECK_FULL;
+  struct InsertionCursor cur = {v->ready_t > c->Tk ? v->ready_t : c->Tk, v->load};
+  u32 from = DRT_CAR_KEY, pickup = DRT_TIME_NONE;
+  u32 leg;
+  i32 status;
+  for (u32 i = 0; i < parent.sz + 2; ++ i) {
+    struct Stop e = trialStop(d, parent, c->req, pos, i);
+    u32 const node = timeKey(d, e);
+    if (i == pos.drop + 1 && pos.pu == pos.drop)
+      leg = d->states[c->req].direct; /* L -> P -> D -> R */
+    else {
+      status = travelTime(d, from, e, &leg);
+      if (status != DRT_INSERT_OK)
+        return status;
+    }
+    if (!full && i == pos.drop + 2)
+      return DRT_INSERT_OK; /* reachable successor, untouched suffix */
+
+    u32 picked = DRT_TIME_NONE;
+    if (e.req == c->req)
+      picked = pickup;
+    else if (full) {
+      /* Check pairing against the trial prefix. Never reuse the old Stop.t. */
+      bool const onboard = d->states[e.req].actual_pickup != DRT_TIME_NONE;
+      for (u32 j = i; j > 0; -- j)
+        if (trial[j - 1].req == e.req) {
+          if (onboard || e.kind != DRT_STOP_DROPOFF || trial[j - 1].kind != DRT_STOP_PICKUP)
+            return DRT_INSERT_INVALID;
+          picked = trial[j - 1].t;
+          break;
+        }
+      if (!onboard && e.kind == DRT_STOP_DROPOFF && picked == DRT_TIME_NONE)
+        return DRT_INSERT_INVALID;
+    }
+    status = check(d, c, v, e, leg, picked, &cur);
+    if (status != DRT_INSERT_OK)
+      return status;
+    if (i == pos.pu)
+      pickup = cur.t;
+    if (full) {
+      e.t = cur.t;
+      trial[i] = e;
+    }
+    from = node;
+  }
+  if (full && cur.load != 0)
+    return DRT_INSERT_INVALID; /* the complete remaining route must unload everyone */
+  return DRT_INSERT_OK;
+}
+
+/*
+ * Check ONE specified pair of gaps. Search may supply a parent other
+ * than v->route. No position selection or detour minimization here.
+ * Cfast needs no output buffer. Cfull needs parent.sz + 2 exclusive
+ * slots in a separate global buffer. Consume them only on success.
+ */
+static inline i32 checkInsertion(struct InsertionData const *d,
+                                struct InsertionCheck const *c, struct Vehicle const *v,
+                                struct Route const parent, struct Position const pos,
+                                DRT_GLOBAL struct Stop *trial, u32 const slots) {
+  bool const full = c->mode == DRT_CHECK_FULL;
+  if ((!full && c->mode != DRT_CHECK_FAST) || c->req >= d->nreqs ||
+      !d->reqs || !d->states || (parent.sz && !d->stops) ||
+      (u64)parent.first + parent.sz > d->nstops || parent.sz > (-1u) - 2 ||
+      (full && (!trial || slots < parent.sz + 2)))
+    return DRT_INSERT_INVALID;
+  if (d->states[c->req].direct == DRT_TIME_MISSING)
+    return DRT_INSERT_MISSING;
+  if (!compatible(pos, parent.sz) || (!full && !c->dir_ok) ||
+      d->states[c->req].actual_pickup != DRT_TIME_NONE)
+    return DRT_INSERT_REJECT;
+  for (u32 i = 0; i < parent.sz; ++ i) {
+    struct Stop const old = d->stops[parent.first + i];
+    if (old.req >= d->nreqs || old.kind > DRT_STOP_DROPOFF)
+      return DRT_INSERT_INVALID;
+    if (old.req == c->req)
+      return DRT_INSERT_REJECT;
+  }
+
+  u32 leg;
+  i32 status;
+  if (pos.pu != 0) { /* (18), also checked by the first leg when pu == 0 */
+    struct Stop const pu = {c->req, DRT_STOP_PICKUP, DRT_TIME_NONE};
+    status = travelTime(d, DRT_CAR_KEY, pu, &leg);
+    if (status != DRT_INSERT_OK)
+      return status;
+  }
+  return replayInsertion(d, c, v, parent, pos, trial);
+}
+
+/* Shared by the cooperative Full kernel and its C++ reference tests.
+ * One record per gap g. The five legs replace repeated calls to
+ * travelTime inside the triangular set of position pairs. No route
+ * is searched here. CPU-supplied times are directed, as in rr.cl.
+ */
+#ifdef __OPENCL_C_VERSION__
+#define DRT_LOCAL __local
+#else
+#define DRT_LOCAL
+#endif
+
+static inline u32 lastSecond(u64 const t) {
+  return t < DRT_TIME_NONE ? (u32)t : DRT_TIME_NONE - 1;
+}
+
+/* One neighbour, two directed legs. Before a gap we need S->P, S->D.
+ * After it we need P->S, D->S. Classify the neighbour only once and
+ * share the record offset. The caller has validated the candidate keys.
+ * target is the destination request for a same-OD direct journey. */
+static inline bool gapLegs(struct InsertionData const *d, u32 const od,
+                           u32 const key, u32 const target, bool const after,
+                           u32 *pu, u32 *drop) {
+  struct TimeLayout const t = d->layout;
+  u32 const first = 2 * t.groups;
+  u64 at;
+  u32 step;
+  if (key >= first) {
+    if (key - first >= t.roots)
+      return false;
+    /* Committed stop: S->P, P->S, S->D, D->S. */
+    at = t.link + ((u64)(key - first) * t.groups + od) * 4 + after;
+    step = 2;
+  } else {
+    if (t.nodes) {
+      u32 const p = 2 * od;
+      *pu = endpointLeg(d, after ? p : key, after ? key : p);
+      *drop = endpointLeg(d, after ? p + 1 : key, after ? key : p + 1);
+      return (*pu < DRT_TIME_MISSING) & (*drop < DRT_TIME_MISSING);
+    }
+    u32 const other = key / 2, end = key & 1u;
+    if (other == od) {
+      /* One leg has equal endpoints. The other is either the direct
+       * journey of the destination request or a stored reverse leg. */
+      u32 leg;
+      if (end == (u32)after)
+        leg = d->states[target].direct;
+      else {
+        at = t.pair + timeReverse(t.groups, od);
+        if (at >= d->ntimes)
+          return false;
+        leg = d->times[at];
+      }
+      *pu = end ? leg : 0;
+      *drop = end ? 0 : leg;
+      return leg < DRT_TIME_MISSING;
+    }
+    /* Distinct OD groups: P->P, P->D, D->P, D->D. */
+    u32 const from = after ? od : other, to = after ? other : od;
+    at = t.pair + timePair(t.groups, from, to) * 4 + (after ? end : 2 * end);
+    step = after ? 2 : 1;
+  }
+  if (at >= d->ntimes || step >= d->ntimes - at)
+    return false;
+  *pu = d->times[at];
+  *drop = d->times[at + step];
+  return (*pu < DRT_TIME_MISSING) & (*drop < DRT_TIME_MISSING);
+}
+
+/* Prepare one gap independently. A false result requests the scalar
+ * path, which observes missing/invalid data in the original visit order.
+ * In particular an unused missing leg must not poison a valid placement.
+ */
+static inline bool prepareGap(struct InsertionData const *d, struct InsertionCheck const *c,
+                              struct Vehicle const *v, struct Route const parent, u32 const g,
+                              DRT_LOCAL struct InsertionGap *gaps) {
+  bool const tail = g == parent.sz;
+  struct Stop const pu = {c->req, DRT_STOP_PICKUP, 0};
+  struct Stop const e = tail ? pu : d->stops[parent.first + g];
+  struct InsertionRequest const r = d->reqs[c->req];
+  struct InsertionGap a = {0, 0, 0, 0, 0, 0, 0, 0, DRT_POS_NONE, 0};
+  u32 const from = g ? timeKey(d, d->stops[parent.first + g - 1]) : DRT_CAR_KEY;
+  u32 const od = r.pu / 2;
+  if (!d->times || (u64)d->layout.groups * 2 + d->layout.roots > DRT_NO_KEY ||
+      od >= d->layout.groups || (r.pu & 1u) || r.drop != r.pu + 1)
+    return false;
+  if (d->layout.pitch) {
+    u64 const at = (u64)5 * g;
+    a.toPU = pageValue(d, g ? at - 3 : 0);
+    a.toDO = g ? pageValue(d, at - 1) : 0;
+    if ((a.toPU >= DRT_TIME_MISSING) | (a.toDO >= DRT_TIME_MISSING))
+      return false;
+  } else if (!g) {
+    /* The vehicle can only approach the pickup. */
+    u64 const at = (u64)d->veh * d->layout.groups + od;
+    if (at >= d->layout.route || at >= d->ntimes)
+      return false;
+    a.toPU = d->times[at];
+    if (a.toPU >= DRT_TIME_MISSING)
+      return false;
+  } else if (!gapLegs(d, od, from, c->req, false, &a.toPU, &a.toDO))
+    return false;
+
+  /* Compute the original load and match old pickups once per gap.
+   * No dependence on a previous plan's Stop.t. */
+  i64 load = v->load;
+  for (u32 j = 0; j < g; ++ j) {
+    struct Stop const x = d->stops[parent.first + j];
+    if (x.req >= d->nreqs || x.kind > DRT_STOP_DROPOFF || x.req == c->req)
+      return false;
+    i64 const q = d->reqs[x.req].q;
+    load += x.kind == DRT_STOP_PICKUP ? q : -q;
+    bool const match = x.req == e.req;
+    u32 const wrong = (a.mate != DRT_POS_NONE) | (x.kind != DRT_STOP_PICKUP) |
+                      (e.kind != DRT_STOP_DROPOFF);
+    if (match & wrong)
+      return false;
+    a.mate = match ? j : a.mate;
+  }
+  if (load < 0 || load > v->capacity || (tail && load))
+    return false;
+  a.room = load + r.q <= v->capacity;
+  if (!tail) {
+    if (e.req >= d->nreqs || e.kind > DRT_STOP_DROPOFF || e.req == c->req)
+      return false;
+    if (d->layout.pitch) {
+      u64 const at = (u64)5 * g + 1;
+      a.original = pageValue(d, at);
+      a.fromPU = pageValue(d, at + 2);
+      a.fromDO = pageValue(d, at + 4);
+      if ((a.original >= DRT_TIME_MISSING) | (a.fromPU >= DRT_TIME_MISSING) |
+          (a.fromDO >= DRT_TIME_MISSING))
+        return false;
+    } else if (travelTime(d, from, e, &a.original) != DRT_INSERT_OK ||
+               !gapLegs(d, od, timeKey(d, e), e.req, true, &a.fromPU, &a.fromDO))
+      return false;
+    struct InsertionRequest const old = d->reqs[e.req];
+    struct RequestState const state = d->states[e.req];
+    if (!old.q || old.t == DRT_TIME_NONE || state.direct >= DRT_TIME_MISSING)
+      return false;
+    a.latest = lastSecond((u64)c->Tk + c->Tmax);
+    if (e.kind == DRT_STOP_PICKUP) {
+      if (state.actual_pickup != DRT_TIME_NONE)
+        return false;
+      a.earliest = old.t;
+      u32 const end = lastSecond((u64)old.t + old.Wmax);
+      u32 const limit = state.latest_pickup < end ? state.latest_pickup : end;
+      a.latest = limit < a.latest ? limit : a.latest;
+    } else if (state.actual_pickup != DRT_TIME_NONE) {
+      if (a.mate != DRT_POS_NONE || (state.actual_pickup > v->ready_t && state.actual_pickup > c->Tk))
+        return false;
+      /* (17) The floor is exact for integer seconds. */
+      u64 const allowed = (u64)c->phi_num * state.direct / c->phi_den;
+      u32 const end = lastSecond(state.actual_pickup + allowed);
+      a.latest = end < a.latest ? end : a.latest;
+    } else {
+      if (a.mate == DRT_POS_NONE)
+        return false;
+      a.ride = lastSecond((u64)state.direct + old.Dmax);
+    }
+  }
+  gaps[g] = a;
+  return true;
+}
+
+/* A lane checks one legal (p,h) pair. Lanes of the same insertion visit
+ * the same old events, including the tail. Other insertions may differ.
+ * Only pickup times are needed by later old dropoffs. A lane owns one
+ * column of scratch. A failed trial never writes a global Stop. */
+static inline bool testGaps(DRT_LOCAL struct InsertionGap const *gaps,
+                            DRT_LOCAL u32 *times, u32 const width, u32 const m,
+                            struct Position const pos, u32 const ready,
+                            struct InsertionRequest const r, u32 const direct,
+                            u32 const horizon, u32 *pickup, u32 *dropoff) {
+  u64 t = ready, pu = 0, drop = 0;
+  u32 ok = 1;
+  for (u32 i = 0; i <= m; ++ i) {
+    DRT_LOCAL struct InsertionGap const *a = gaps + i;
+    bool const p = i == pos.pu, h = i == pos.drop;
+    ok &= a->room | (i < pos.pu) | (i > pos.drop);
+    u64 const arrival = t + a->toPU;
+    t = p ? (arrival < r.t ? r.t : arrival) : t;
+    pu = p ? t : pu;
+    t += h ? (p ? direct : a->toDO) : 0;
+    drop = h ? t : drop;
+    if (i == m)
+      break;
+    t += h ? a->fromDO : (p ? a->fromPU : a->original);
+    t = t < a->earliest ? a->earliest : t;
+    ok &= t <= a->latest;
+    if (a->mate != DRT_POS_NONE)
+      ok &= t <= (u64)times[a->mate * width] + a->ride;
+    times[i * width] = (u32)t;
+  }
+  *pickup = (u32)pu;
+  *dropoff = (u32)drop;
+  return ok & (pu <= (u64)r.t + r.Wmax) & (drop <= horizon) &
+         (drop - pu <= (u64)direct + r.Dmax);
+}
+
+#undef DRT_LOCAL
+#undef DRT_GLOBAL
+#endif /* _DRT_INSERTION_CLH_ */

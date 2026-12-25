@@ -1,0 +1,149 @@
+
+#ifndef _DRT_SEARCH_CLH_
+#define _DRT_SEARCH_CLH_
+
+#include "search.h"
+#include "rrv.clh"
+
+#ifdef __OPENCL_C_VERSION__
+#define SEARCH_GLOBAL __global
+#else
+#define SEARCH_GLOBAL
+#endif
+
+#define DRT_SEARCH_SKIP (-1u)
+
+/* Keep the original scalar helpers available as references. The GPU
+ * search kernels use word expansion and tiled selection instead. */
+/* (1) Lines 11--13. parent is a node index obtained from order.
+ * Check C, S and either RR direction before submitting a FullTask.
+ */
+static inline i32 searchExpand(struct SearchConfig const cfg, struct SearchLayer const *prev,
+                               SEARCH_GLOBAL u32 const *members, u32 const nreqs,
+                               SEARCH_GLOBAL u32 const *rr, SEARCH_GLOBAL u32 const *rv,
+                               u32 const parent, u32 const col,
+                               struct FullTask *task, struct SearchTask *link)
+{
+  if (parent >= prev->sz || col >= cfg.num || members[col] >= nreqs)
+    return DRT_INSERT_INVALID;
+  struct SearchNode const p = prev->nodes[parent];
+  if (p.veh >= cfg.nvehs || !p.sz || p.sz > cfg.num)
+    return DRT_INSERT_INVALID;
+  if (!searchCanExtend(cfg, rr, rv, prev->served, prev->nodes, parent, col))
+    return DRT_INSERT_REJECT;
+
+  task->veh = p.veh;
+  task->req = members[col];
+  task->parent = p.route;
+  link->parent = parent;
+  link->col = col;
+  return DRT_INSERT_OK;
+}
+
+/* (4) Line 18. One work-item per live node. A better representative
+ * of the same served set eliminates i, even if its route differs.
+ */
+static inline u32 searchUnique(struct SearchConfig const cfg,
+                               struct SearchLayer const *layer,
+                               SEARCH_GLOBAL u32 const *order,
+                               struct SearchRange const range, u32 const i)
+{
+  struct SearchNode const a = layer->nodes[i];
+  if (a.sz == 1)
+    return 1; /* one task per distinct (vehicle, column) */
+  for (u32 k = 0; k < range.sz; ++ k) {
+    u32 const j = order[range.first + k];
+    if (searchBetter(layer->nodes[j], j, a, i) &&
+        searchSameSet(layer->nodes, layer->served, cfg.num, i, j))
+      return 0;
+  }
+  return 1;
+}
+
+/* (5) Lines 19--20. Read winner only after the deduplication kernel
+ * finishes. Count strictly better winners, stopping at B if applicable.
+ * Ranks start at zero. The first layer is not truncated.
+ */
+static inline u32 searchRank(struct SearchConfig const cfg, struct SearchLayer const *layer,
+                             SEARCH_GLOBAL u32 const *order, struct SearchRange const range,
+                             SEARCH_GLOBAL u32 const *winner, u32 const i)
+{
+  if (!winner[i])
+    return DRT_SEARCH_SKIP;
+  struct SearchNode const a = layer->nodes[i];
+  u32 const limit = searchKeep(cfg, a.sz, range.sz);
+  u32 rank = 0;
+  for (u32 k = 0; k < range.sz; ++ k) {
+    u32 const j = order[range.first + k];
+    if (winner[j] && searchBetter(layer->nodes[j], j, a, i))
+      if (++ rank >= limit)
+        return DRT_SEARCH_SKIP;
+  }
+  return rank;
+}
+
+/* (6) Line 21. One work-item per vehicle. The two index arrays must
+ * be distinct. Reuse each vehicle's original slice, leaving spare slots.
+ */
+static inline struct SearchRange searchCollect(SEARCH_GLOBAL u32 const *order,
+                                               struct SearchRange const range,
+                                               SEARCH_GLOBAL u32 const *ranks,
+                                               SEARCH_GLOBAL u32 *next)
+{
+  struct SearchRange out = {range.first, 0};
+  for (u32 k = 0; k < range.sz; ++ k) {
+    u32 const i = order[range.first + k];
+    u32 const rank = ranks[i];
+    if (rank == DRT_SEARCH_SKIP)
+      continue;
+    next[range.first + rank] = i;
+    ++ out.sz;
+  }
+  return out;
+}
+
+/* (7) Lines 22--26. One work-item per vehicle. best[veh].sz starts
+ * at zero. Save both the set and the actual events before recycling
+ * this layer. Keep the previous proposal on an exact tie.
+ */
+static inline i32 searchSaveBest(struct SearchConfig const cfg, u32 const veh,
+                                 struct SearchLayer const *layer, SEARCH_GLOBAL u32 const *next,
+                                 struct SearchRange const kept,
+                                 SEARCH_GLOBAL struct Stop const *stops, u32 const nstops,
+                                 SEARCH_GLOBAL struct SearchNode *best,
+                                 SEARCH_GLOBAL u32 *sets, SEARCH_GLOBAL struct Stop *events,
+                                 u32 const stride, u32 const slots)
+{
+  if (veh >= cfg.nvehs)
+    return DRT_INSERT_INVALID;
+  if (!kept.sz)
+    return DRT_INSERT_REJECT;
+  u32 const i = next[kept.first];
+  if (i >= layer->sz)
+    return DRT_INSERT_INVALID;
+  struct SearchNode node = layer->nodes[i];
+  if (node.veh != veh || !node.sz || node.sz > cfg.num ||
+      (u64)node.route.first + node.route.sz > nstops)
+    return DRT_INSERT_INVALID;
+  if (best[veh].sz && !searchBetter(node, 1, best[veh], 0))
+    return DRT_INSERT_REJECT;
+  u64 const first = (u64)veh * stride;
+  if (node.route.sz > stride || first + node.route.sz > slots)
+    return DRT_INSERT_INVALID;
+
+  u32 const words = searchWords(cfg.num);
+  for (u32 k = 0; k < words; ++ k)
+    sets[(u64)veh * words + k] = layer->served[(u64)i * words + k];
+  for (u32 k = 0; k < node.route.sz; ++ k)
+    events[first + k] = stops[node.route.first + k];
+  node.route.first = (u32)first;
+  best[veh] = node;
+  return DRT_INSERT_OK;
+}
+
+#ifdef __OPENCL_C_VERSION__
+#include "search_order.clh"
+#endif
+
+#undef SEARCH_GLOBAL
+#endif /* _DRT_SEARCH_CLH_ */
