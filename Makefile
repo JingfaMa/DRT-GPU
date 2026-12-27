@@ -1,34 +1,23 @@
-# 提供示例构建、运行、源码校验、回归测试、内存压力测试和性能测试入口。
-CXX ?= c++
-DEVICE ?=
+# 编译聚类模块，主机调度通过 drt.hpp 接入，OpenCL 源码在运行时编译。
 BUILD := build
-ifeq ($(shell uname -s),Darwin)
-OPENCL := -framework OpenCL
-else
-OPENCL := -lOpenCL
-endif
-HEADERS := $(wildcard *.h *.hpp host/*.h host/*.hpp gpu/*.h utils/*.h utils/*.hpp examples/*.hpp)
-CLUSTER_SOURCES := cluster.cpp utils/hashtab.c
-.PHONY: all run verify cpu test cluster stress bench snapshots rr3
-all: verify $(BUILD)/drt-demo
-verify:
-	python3 tools/upstream.py verify
-$(BUILD)/drt-demo: examples/demo.cpp $(HEADERS) $(CLUSTER_SOURCES) tools/build_cluster.sh Makefile | verify
-	sh tools/build_cluster.sh "$(BUILD)"
-	$(CXX) -std=c++17 -O2 -I. examples/demo.cpp $(BUILD)/cluster.o $(BUILD)/hashtab.o $(OPENCL) -o $@
-run: all
-	./$(BUILD)/drt-demo . "$(DEVICE)"
-cpu:
-	sh run_tests.sh --cpu
-test:
-	DRT_CLUSTER_CHECK=1 sh run_tests.sh "$(DEVICE)"
-cluster:
-	DRT_CLUSTER_CHECK=1 sh run_tests.sh --cluster "$(DEVICE)"
-stress:
-	DRT_TABLE_BYTES=8192 DRT_WORK_BYTES=16384 DRT_SEARCH_BYTES=32768 DRT_CLUSTER_CHECK=1 sh run_tests.sh --cluster "$(DEVICE)"
-bench:
-	sh run_tests.sh --bench-cluster "$(DEVICE)"
-snapshots:
-	sh tests/snapshots.sh "$(DEVICE)"
-rr3: verify
-	DRT_RR_QUICK=1 sh tests/bench_rr3_queues.sh "$(DEVICE)"
+OBJECTS := $(BUILD)/cluster.o $(BUILD)/hashtab.o
+
+.PHONY: all
+all: $(BUILD)/libdrt-cluster.a
+
+$(BUILD)/libdrt-cluster.a: $(OBJECTS)
+	$(AR) rcs $@ $^
+
+$(BUILD):
+	mkdir -p $@
+
+$(BUILD)/cluster.o: cluster.cpp Makefile | $(BUILD)
+	$(CXX) -O2 $(CPPFLAGS) $(CXXFLAGS) -std=gnu++17 -Wno-deprecated-declarations -I. -MMD -MP \
+		-include host/cluster_compat.hpp -c $< -o $@
+
+# VALGRIND 选择哈希函数的边界安全读取实现。
+$(BUILD)/hashtab.o: utils/hashtab.c Makefile | $(BUILD)
+	$(CC) -O2 $(CPPFLAGS) $(CFLAGS) -std=gnu11 -I. -MMD -MP -DVALGRIND \
+		-include host/cluster_platform.h -c $< -o $@
+
+-include $(OBJECTS:.o=.d)

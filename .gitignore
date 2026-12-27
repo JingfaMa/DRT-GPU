@@ -16,3 +16,11 @@ __pycache__/
 ._*
 .idea/
 .vscode/
+
+# 本地开发与验证文件
+/tests/
+/examples/
+/tools/
+/run_tests.sh
+/host/rr_input.hpp
+*.bin

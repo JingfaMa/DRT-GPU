@@ -1,6 +1,4 @@
-/* 为已备好七项时间的输入按完整行分批，提交 buildRRParallel，保留旧版对照路径。 */
-// Eager src2 reference and legacy comparison. For raw src3 orders use
-// RRStream, which also splits within a row and builds the insertion table.
+/* 已有完整行驶时间时，按整行分批提交 buildRRParallel。需要拆分单行时使用 RRStream。 */
 #pragma once
 #include "opencl_queue.hpp"
 #include "prepare.hpp"
@@ -13,7 +11,7 @@ inline u32 rrColumns(const RRInput &in) {
   return n;
 }
 
-// Reference inputs require complete rows. Reject an impossible budget.
+// This input layout requires complete rows. Reject an impossible budget.
 constexpr size_t rrTimeBudget=32u*1024*1024;
 inline u32 rrRowsPerBatch(u32 n,size_t budget=rrTimeBudget) {
   if(n<=1) return n;
