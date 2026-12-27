@@ -1,3 +1,4 @@
+/* 定义一次完整插入的输入 FullTask、工作组分工和局部缓存大小。 */
 
 #ifndef _DRT_FULL_H_
 #define _DRT_FULL_H_

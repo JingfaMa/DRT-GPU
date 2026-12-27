@@ -1,3 +1,4 @@
+/* 为 Full 的前后版本对照提供独立入口，把有效任务与结果写入二进制快照。 */
 // Use after the pipeline's test helpers, with a different main.
 // Versions preceding the team split had exactly one task per group.
 #ifndef DRT_FULL_TASKS

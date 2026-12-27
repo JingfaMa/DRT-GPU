@@ -1,3 +1,4 @@
+/* 在把长度或偏移缩小为 32 位设备下标前检查是否越界。 */
 #pragma once
 #include "gpu/types.h"
 #include <stdexcept>

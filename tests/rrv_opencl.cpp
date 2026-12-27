@@ -1,3 +1,4 @@
+/* 独立测试 RR-V 的车辆映射、筛选、建图，以及空批次和失效缓冲区的处理。 */
 // The GPU program in this example contains only rrv.cl and its dependencies.
 // No beam search, RR builder, pre-filled direction filter or RR edges.
 #include "gpu.hpp"

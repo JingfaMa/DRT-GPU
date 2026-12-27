@@ -1,3 +1,4 @@
+/* 定义 RR-V 与 Search 共用的配置、任务、节点、车辆区间、状态位及位图访问方法。 */
 
 #ifndef _DRT_RRV_H_
 #define _DRT_RRV_H_

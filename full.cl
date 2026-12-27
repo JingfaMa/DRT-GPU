@@ -1,3 +1,4 @@
+/* 算法 9、10 的并行入口 buildFullGroup。一个工作组分成多个小组，分别评估插入任务，供 RR-V 和 Search 调用。 */
 #ifndef _DRT_FULL_CL_
 #define _DRT_FULL_CL_
 

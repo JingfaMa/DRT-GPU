@@ -1,3 +1,4 @@
+/* 显式插入事件并重放路线前缀，独立验证 Fast 的接受或拒绝结果。 */
 // CPU check. The reference inserts actual events into a vector and replays
 // its prefix from scratch. It does not call the OpenCL event checker.
 #include "fast.cl"

@@ -1,3 +1,4 @@
+/* 为 OpenCL C 与主机 C++ 提供位宽一致的基础类型，供紧凑结构共享。 */
 #ifndef _DRT_UTILS_TYPES_H_
 #define _DRT_UTILS_TYPES_H_
 

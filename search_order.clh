@@ -1,3 +1,4 @@
+/* 实现 GPU 分桶、同集合节点择优、分块排序和归并，用于跨批去重与 Top-B 排名。 */
 #ifndef _DRT_SEARCH_ORDER_CLH_
 #define _DRT_SEARCH_ORDER_CLH_
 

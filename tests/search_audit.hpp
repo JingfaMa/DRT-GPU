@@ -1,3 +1,4 @@
+/* 在 CPU 上重建搜索各层的预期节点与路线，逐层核对 GPU 的选择和最终输出。 */
 #pragma once
 #include "gpu.hpp"
 #include "host/search_run.hpp"

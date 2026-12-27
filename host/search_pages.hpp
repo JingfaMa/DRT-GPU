@@ -1,3 +1,4 @@
+/* 在时间表放不下时整理父路线和所需路段，用时间值字典与下标减少重复上传。 */
 #pragma once
 #include "time_pages.hpp"
 #include <unordered_map>

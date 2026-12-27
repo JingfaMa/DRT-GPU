@@ -1,5 +1,6 @@
+/* 比较 src3 分段提交和工作项并行的 RR 结果、启动次数与耗时，检查对角线和补位。 */
 // RR3 only. The device compiler receives the checked src3 Request and
-// Event headers, the adapted teacher entry, and the src3 work-item entry.
+// Event headers, the adapted buildRR kernel, and the src3 work-item entry.
 #include "tests/grid_roads.hpp"
 #include "rr_queue_pool.hpp"
 #include "search_audit.hpp"
@@ -76,7 +77,7 @@ struct Plan {
   }
   void dispatch(Pool &pool,unsigned count) {
     // Keep each row on its own in-order queue. Disjoint rows never use
-    // the same non-atomic byte. No global ID in the teacher's buildRR.
+    // the same non-atomic byte. buildRR processes its range with a single work-item.
     for(auto const &j:jobs)
       pool.q[j.no%count]->launch("buildRR",1,1,0,requests,j.times,in.Tk,j.no,j.base,j.sz,j.row);
   }

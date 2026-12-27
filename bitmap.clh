@@ -1,3 +1,4 @@
+/* 把工作项的判断结果合成 32 位位图，计算某个有效位在当前字中的顺序。 */
 #ifndef _DRT_BITMAP_CLH_
 #define _DRT_BITMAP_CLH_
 

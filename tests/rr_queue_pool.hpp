@@ -1,3 +1,4 @@
+/* 为 RR 对照测试创建多条命令队列，管理队列生命周期与子缓冲区对齐。 */
 // Shared by the two RR versions. alignment counts u32 elements.
 #pragma once
 #include "gpu.hpp"

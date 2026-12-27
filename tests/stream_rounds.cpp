@@ -1,3 +1,4 @@
+/* 在多种订单规模下重复执行整轮调度，记录有效缓冲区快照、内存与传输统计。 */
 // Compile this same harness against both trees. Capture live buffers only
 // in the separate snapshot process. Measure RSS without audits or profiling.
 #include <tests/grid_roads.hpp>

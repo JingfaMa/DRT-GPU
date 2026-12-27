@@ -1,3 +1,4 @@
+/* 当共享时间表超过容量时，按插入任务收集需要的有向路段，构建可复用的时间页。 */
 #ifndef DRT_EXAMPLE_TIME_PAGES_HPP
 #define DRT_EXAMPLE_TIME_PAGES_HPP
 

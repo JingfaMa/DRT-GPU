@@ -1,3 +1,4 @@
+/* 在有向网格上用 Dijkstra 计算行驶时间，演示如何实现 timeS、timeM 和 timeP。 */
 #pragma once
 #include "examples/src3_fixture.hpp"
 #include <functional>

@@ -1,3 +1,4 @@
+/* 把 buildRR 的单行临时位图写入完整位图，并清空下一行使用的临时空间。 */
 /* A row buffer bridges the original buildRR bitmap to the dense RR
  * required by Search. The first call only initializes scratch. Subsequent
  * calls commit the preceding row and clear scratch in the same pass. */

@@ -1,3 +1,4 @@
+/* 适配 Engine 的三种行驶时间回调，预取直达和跨订单路段，并检查返回数量及缺失值。 */
 #ifndef _DRT_SRC3_ROUTING_HPP_
 #define _DRT_SRC3_ROUTING_HPP_
 

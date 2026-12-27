@@ -1,4 +1,5 @@
 #!/bin/sh
+# 在临时目录生成、编译并运行 src3 的多命令队列 RR 对照实验。
 # Run from the project directory. Clang/driver artifacts go to a separate build.
 set -eu
 cd "$(dirname "$0")/.."

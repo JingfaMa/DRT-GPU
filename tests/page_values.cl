@@ -1,3 +1,4 @@
+/* 提供测试专用 Kernel，读取原始或字典编码时间页，验证 GPU 解码结果。 */
 // Diagnostic only, never part of the scheduling program.
 #include "program.cl"
 

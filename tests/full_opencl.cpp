@@ -1,3 +1,4 @@
+/* 对照串行 Full 检查工作组内的多任务插入、不同路线长度、分批边界及输出。 */
 // Exercise fixed work-groups on mixed-length, packed inputs. Reference
 // fullCheck is sequential. tests/full_cpu.cpp also uses a vector oracle.
 #include "gpu.hpp"

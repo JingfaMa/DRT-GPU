@@ -1,3 +1,4 @@
+/* 按聚类中心、搜索半径和车辆朝向挑选候选车辆，保留车辆行号与方向筛选结果。 */
 #ifndef _DRT_CANDIDATE_HPP_
 #define _DRT_CANDIDATE_HPP_
 

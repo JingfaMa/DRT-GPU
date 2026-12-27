@@ -1,3 +1,4 @@
+/* 定义一批车单数据及 RR 输入，组装车辆、订单、时间表和方向标记，支持预先计算完整的行驶时间表。 */
 // CPU preparation shared by the standalone and src3 entry points.
 #pragma once
 #include "size.hpp"

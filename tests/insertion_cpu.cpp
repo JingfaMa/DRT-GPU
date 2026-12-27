@@ -1,3 +1,4 @@
+/* 在 CPU 上逐个重放上下车事件，核对算法 5～7 的位置与可行性检查。 */
 // C++17 CPU verification of the same inline code compiled for OpenCL C.
 #include "insertion.clh"
 #include <algorithm>

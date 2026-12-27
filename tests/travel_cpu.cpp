@@ -1,3 +1,4 @@
+/* 核对 RR 七项时间的顺序、不同方向的路段、重复起终点及共享时间表下标。 */
 // Validate the packing independently of Fast, Full and the GPU search.
 #include "insertion.clh"
 #include "host/travel_times.hpp"

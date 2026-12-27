@@ -1,3 +1,4 @@
+# 根据清单校验上游源码，比较新版目录或 ZIP，并在独立目录中组装待验证的工程。
 """Verify the frozen upstream, compare a directory/ZIP or stage a fresh project."""
 import argparse
 import hashlib
@@ -69,8 +70,7 @@ def differences(old, new):
 
 
 def current(expected):
-    # The project root also contains independent additions. Check only the
-    # paths delivered by the teacher and leave names like fast.cl alone.
+    # Only verify paths listed in the upstream manifest.
     return {name: (ROOT / name).read_bytes() for name in expected
             if (ROOT / name).is_file() and not (ROOT / name).is_symlink()}
 
@@ -79,7 +79,7 @@ def stage(files, dest, expected):
     if dest.exists() or dest.is_symlink() or ROOT in dest.parents:
         raise ValueError("Choose a new, non-existing directory outside this project")
     # Reject colliding changes before writing anything. Source packages
-    # may contain a top-level src/ wrapper but never our Git metadata.
+    # may contain a top-level src/ wrapper but never Git metadata.
     for name in files:
         if (name not in expected and (ROOT / name).exists()) or name == "tools/src3.json":
             raise ValueError("New upstream file conflicts with local project: " + name)

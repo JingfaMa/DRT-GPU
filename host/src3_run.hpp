@@ -1,3 +1,4 @@
+/* 单聚类入口 runSrc3，支持直接传入原始数据或已经备好行驶时间的输入。 */
 #ifndef _DRT_SRC3_RUN_HPP_
 #define _DRT_SRC3_RUN_HPP_
 

@@ -1,3 +1,4 @@
+/* 从设备缓冲区还原逻辑行驶时间表，逐项比对 CPU 参考结果。 */
 #pragma once
 // Reconstruct the logical OD table from device endpoint slots. Test only.
 // The CPU oracle has an independent eager layout. Never inspect unused

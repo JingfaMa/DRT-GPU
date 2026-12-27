@@ -1,3 +1,4 @@
+/* 检查原始订单和车辆的转换、业务 ID 绑定、约束及三种路径回调的结果。 */
 #include "examples/src3_fixture.hpp"
 #include <cassert>
 #include <cstdio>

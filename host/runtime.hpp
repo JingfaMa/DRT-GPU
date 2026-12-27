@@ -1,3 +1,4 @@
+/* 选择 OpenCL GPU，创建上下文和命令队列，展开源码引用并编译程序。 */
 #pragma once
 #include "opencl_queue.hpp"
 #include <filesystem>

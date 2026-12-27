@@ -1,3 +1,4 @@
+/* 算法 5～7。初始化插入位置、检查路线约束，并判断上下车位置的先后关系是否合法。 */
 
 #ifndef _DRT_INSERTION_CLH_
 #define _DRT_INSERTION_CLH_

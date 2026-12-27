@@ -1,3 +1,4 @@
+/* 从 Fast 位图提取候选，汇总 Full 的可行结果，生成车辆到订单的边和算法 11 的第一层节点。 */
 #ifndef _DRT_RRV_CL_
 #define _DRT_RRV_CL_
 

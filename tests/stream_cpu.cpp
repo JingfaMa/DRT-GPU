@@ -1,3 +1,4 @@
+/* 检查分批是否覆盖全部有向订单对，验证缓存、回调短返回、缺失值与不可达路段的处理。 */
 #include "examples/src3_fixture.hpp"
 #include "host/rr_windows.hpp"
 #include <cassert>

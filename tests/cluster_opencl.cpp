@@ -1,3 +1,4 @@
+/* 从原始订单开始做整轮联合测试，逐个聚类核对 RR、Fast、Full、RR-V 和 Search，并输出阶段统计。 */
 // End-to-end benchmark from a raw src3 pool. No preselected membership
 // or host RR bitmap. Only an untimed audit reads intermediate buffers.
 #include "tests/grid_roads.hpp"

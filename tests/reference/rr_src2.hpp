@@ -1,3 +1,4 @@
+/* 在主机端逐行调用 src2 的 buildRR，并提交行复制任务，供同一后续流程比较。 */
 #pragma once
 #include "host/rr_build.hpp"
 

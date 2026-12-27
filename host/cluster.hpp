@@ -1,3 +1,4 @@
+/* 从订单池筛出待调度订单，调用 Engine::cluster，检查订单覆盖范围并逐个处理聚类。 */
 #ifndef DRT_SRC3_CLUSTER_HPP
 #define DRT_SRC3_CLUSTER_HPP
 

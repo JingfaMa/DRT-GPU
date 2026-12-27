@@ -1,3 +1,4 @@
+/* 演示如何创建 GPU 环境、绑定路径回调并用 65 个待调度订单和 3 辆车调用 runClustered。 */
 // Minimal raw-order entry point. The synthetic grid is an example provider.
 // A real deployment supplies its own orders, vehicles, bindings and callbacks.
 #include "drt.hpp"

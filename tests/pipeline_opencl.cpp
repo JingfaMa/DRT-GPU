@@ -1,3 +1,4 @@
+/* 对一个指定聚类从行驶时间重新构建 RR，串联 Fast、Full、RR-V 和 Search，记录阶段耗时。 */
 // Single-cluster pipeline. Every invocation rebuilds all ordered RR
 // pairs from road times. Batch::rr is empty, even during validation.
 #include "tests/grid_roads.hpp"

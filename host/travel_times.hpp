@@ -1,3 +1,4 @@
+/* 按聚类列号组织订单，合并重复起终点，规划或填充车辆、已有停靠点及订单之间的共享时间表。 */
 #ifndef _DRT_TRAVEL_TIMES_HPP_
 #define _DRT_TRAVEL_TIMES_HPP_
 

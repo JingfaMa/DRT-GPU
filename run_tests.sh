@@ -1,4 +1,5 @@
 #!/bin/sh
+# 按参数选择 CPU 与 GPU 用例，在临时目录编译并运行各阶段的测试程序。
 # sh run_tests.sh [--rr|--rrv|--search|--cpu|--src3|--stream|--cluster|--bench-cluster|--pipeline|--bench|--bench-rr|--bench-rrv|--bench-search|--bench-pipeline|--bench-beam] [GPU name fragment]
 set -eu
 cd "$(dirname "$0")"

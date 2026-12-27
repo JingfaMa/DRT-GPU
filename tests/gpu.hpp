@@ -1,3 +1,4 @@
+/* 为测试选择 GPU、加载指定 OpenCL 程序，统一处理设备信息、错误和计时选项。 */
 #pragma once
 #include "host/runtime.hpp"
 #include <cassert>

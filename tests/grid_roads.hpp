@@ -1,3 +1,4 @@
+/* 在示例路网上独立重放 RR 的服务顺序，核对 GPU 生成的每一条有向边。 */
 #pragma once
 #include "examples/grid_roads.hpp"
 

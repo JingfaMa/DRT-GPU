@@ -1,4 +1,5 @@
 #!/bin/sh
+# 分别以默认和小内存预算运行整轮快照测试，与已有 M1 基准的 SHA-256 逐份比对。
 # Compare raw records to the pre-migration M1 reference with identical budgets.
 set -eu
 cd "$(dirname "$0")/.."

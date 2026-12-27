@@ -1,3 +1,4 @@
+/* 算法 8。按方向、时间与路线约束快速筛选车辆和订单，生成候选位图，供 RR-V 使用。 */
 #ifndef _DRT_FAST_CL_
 #define _DRT_FAST_CL_
 

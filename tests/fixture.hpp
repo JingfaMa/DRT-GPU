@@ -1,3 +1,4 @@
+/* 用测试路段时间构造紧凑的插入输入，为正常路线与异常路线提供测试数据。 */
 // Build real packed buffers from the independent road-time oracle in each
 // test. Malformed routes in negative tests are passed directly to kernels
 // with an empty root snapshot so their own input guards are exercised.

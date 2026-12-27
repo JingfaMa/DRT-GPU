@@ -1,3 +1,4 @@
+/* 提供算法 11 的逐项扩展、去重、排名及结果保存函数，供串行检查和对照测试使用。 */
 
 #ifndef _DRT_SEARCH_CLH_
 #define _DRT_SEARCH_CLH_

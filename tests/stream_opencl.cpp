@@ -1,3 +1,4 @@
+/* 用小批次和有限时间表验证 RR 分段、时间复用、分页、回调异常恢复与后续搜索。 */
 // Force both dimensions of the production window planner, including
 // shared bitmap words. The dense CPU layout is used only by the oracle.
 #include "tests/grid_roads.hpp"

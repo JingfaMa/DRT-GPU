@@ -1,4 +1,5 @@
 #!/bin/sh
+# 从 cluster.cpp 和 hashtab.c 编译聚类目标文件，按平台加载兼容头，支持开启内存检查。
 # Compile src3 from source, keeping all outputs out of the source directories.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd -P)

@@ -1,3 +1,4 @@
+/* 定义双精度坐标，用于主机侧计算聚类中心、车辆距离和方向。 */
 
 #ifndef _DRT_GPU_POINT_H_
 #define _DRT_GPU_POINT_H_

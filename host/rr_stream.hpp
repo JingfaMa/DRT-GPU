@@ -1,3 +1,4 @@
+/* 主流程的 RR 调度。分批查询和上传行驶时间，提交 buildRRWindow，把设备位图和可复用时间交给后续阶段。 */
 #ifndef DRT_RR_STREAM_HPP
 #define DRT_RR_STREAM_HPP
 

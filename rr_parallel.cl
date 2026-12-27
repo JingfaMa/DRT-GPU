@@ -1,3 +1,4 @@
+/* 算法 4。buildRRWindow 并行构建有向 RR 位图并复用行驶时间，buildRRParallel 支持已备好时间的整行批次。 */
 #ifndef _DRT_RR_PARALLEL_CL_
 #define _DRT_RR_PARALLEL_CL_
 

@@ -1,3 +1,4 @@
+/* 按源订单和目标区间划分 RR 任务，在内存预算内合并多行或切分单行，准备本批所需的时间。 */
 #ifndef DRT_SRC3_RR_WINDOWS_HPP
 #define DRT_SRC3_RR_WINDOWS_HPP
 

@@ -1,3 +1,4 @@
+/* 定义插入位置、间隙缓存和插入结果，供 Fast、Full 和 Search 共用。 */
 
 #ifndef _DRT_INSERTION_H_
 #define _DRT_INSERTION_H_

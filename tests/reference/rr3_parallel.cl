@@ -1,3 +1,4 @@
+/* 使用 src3 的原始订单布局和七项时间并行计算 RR，与 buildRR 的输出逐字节核对。 */
 #ifndef DRT_SRC3_RR_PARALLEL_CL
 #define DRT_SRC3_RR_PARALLEL_CL
 

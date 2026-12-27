@@ -1,4 +1,4 @@
-# Compile the teacher sources in place, with generated files under build/.
+# 提供示例构建、运行、源码校验、回归测试、内存压力测试和性能测试入口。
 CXX ?= c++
 DEVICE ?=
 BUILD := build
@@ -8,12 +8,12 @@ else
 OPENCL := -lOpenCL
 endif
 HEADERS := $(wildcard *.h *.hpp host/*.h host/*.hpp gpu/*.h utils/*.h utils/*.hpp examples/*.hpp)
-TEACHER := cluster.cpp utils/hashtab.c
+CLUSTER_SOURCES := cluster.cpp utils/hashtab.c
 .PHONY: all run verify cpu test cluster stress bench snapshots rr3
 all: verify $(BUILD)/drt-demo
 verify:
 	python3 tools/upstream.py verify
-$(BUILD)/drt-demo: examples/demo.cpp $(HEADERS) $(TEACHER) tools/build_cluster.sh Makefile | verify
+$(BUILD)/drt-demo: examples/demo.cpp $(HEADERS) $(CLUSTER_SOURCES) tools/build_cluster.sh Makefile | verify
 	sh tools/build_cluster.sh "$(BUILD)"
 	$(CXX) -std=c++17 -O2 -I. examples/demo.cpp $(BUILD)/cluster.o $(BUILD)/hashtab.o $(OPENCL) -o $@
 run: all

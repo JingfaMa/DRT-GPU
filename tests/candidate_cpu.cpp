@@ -1,3 +1,4 @@
+/* 检查聚类中心、半径扩展、等距车辆、方向过滤和空输入。 */
 #include "host/candidate.hpp"
 #include <cassert>
 #include <cstdio>

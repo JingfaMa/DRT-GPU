@@ -1,3 +1,4 @@
+/* 在有限缓存中合并重复的有向节点对查询，批量调用 CPU 路径服务并把结果写到对应位置。 */
 #ifndef DRT_SRC3_ROUTE_WINDOW_HPP
 #define DRT_SRC3_ROUTE_WINDOW_HPP
 

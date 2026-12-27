@@ -1,3 +1,4 @@
+/* 单独验证 GPU 去重与 Top-B 排名，覆盖哈希冲突、同分、空槽和不同搜索宽度。 */
 // Exercise GPU selection independently of Full. Deliberately put every
 // valid slot in one bucket. Compare against exact CPU sets and sorting.
 #include "gpu.hpp"

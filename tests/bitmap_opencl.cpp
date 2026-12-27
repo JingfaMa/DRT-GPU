@@ -1,3 +1,4 @@
+/* 逐位核对 Fast 两个入口的筛选结果、末尾补位及 RR-V 压缩后的任务顺序。 */
 // Cross-check both Fast entry points, tail padding and RR-V compaction.
 // The scalar fastCheck/fullCheck path does not use the GPU prefix cache.
 #include "gpu.hpp"

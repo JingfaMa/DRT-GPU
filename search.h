@@ -1,3 +1,4 @@
+/* 定义算法 11 的候选扩展条件、已服务订单集合比较和节点优先级规则。 */
 
 #ifndef _DRT_SEARCH_H_
 #define _DRT_SEARCH_H_

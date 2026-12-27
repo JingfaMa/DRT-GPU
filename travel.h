@@ -1,3 +1,4 @@
+/* 定义插入所需的订单字段、RR 行记录和时间表布局，统一各阶段查找有向行驶时间的下标。 */
 
 #ifndef _DRT_TRAVEL_H_
 #define _DRT_TRAVEL_H_

@@ -1,3 +1,4 @@
+/* 将车单组合转换为插入任务，处理插入状态，并把可行结果转换为搜索节点。 */
 #ifndef _DRT_RRV_CLH_
 #define _DRT_RRV_CLH_
 

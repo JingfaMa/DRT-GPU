@@ -1,3 +1,4 @@
+/* 枚举插入位置并重新累计整条路线的代价，核对 Full 的位置选择和绕行代价。 */
 // Reference: build real event vectors and compute costs by summing the
 // whole route. Do not use detour(), check() or checkInsertion() in the oracle.
 #include "full.h"

@@ -1,3 +1,4 @@
+/* 管理设备缓冲区、Kernel 参数、提交与同步，并统计启动次数和数据传输量。 */
 #pragma once
 #ifndef CL_TARGET_OPENCL_VERSION
 #define CL_TARGET_OPENCL_VERSION 120

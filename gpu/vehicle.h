@@ -1,3 +1,4 @@
+/* 定义紧凑车辆、订单状态、停靠事件与路线。路线用起始下标和长度引用连续的事件数组。 */
 
 #ifndef _DRT_GPU_VEHICLE_H_
 #define _DRT_GPU_VEHICLE_H_

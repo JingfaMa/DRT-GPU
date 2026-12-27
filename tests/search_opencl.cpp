@@ -1,3 +1,4 @@
+/* 验证多层搜索、前缀和、设备缓冲区与候选路线，支持分析搜索各阶段的耗时。 */
 // From the folder containing search.cl. No external data files.
 #define CL_TARGET_OPENCL_VERSION 120
 #ifdef __APPLE__

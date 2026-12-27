@@ -1,3 +1,4 @@
+/* 校验原始订单与车辆事件，把业务 ID 映射为数组下标，展开已有路线并为每个聚类准备 GPU 输入。 */
 #ifndef _DRT_SRC3_CONVERT_HPP_
 #define _DRT_SRC3_CONVERT_HPP_
 

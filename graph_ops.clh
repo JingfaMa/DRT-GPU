@@ -1,3 +1,4 @@
+/* 提供 RR-V 与 Search 共用的并行前缀和与节点分组操作，把候选计数转换成连续存储位置。 */
 #ifndef _DRT_GRAPH_OPS_CLH_
 #define _DRT_GRAPH_OPS_CLH_
 #include "rrv.h"

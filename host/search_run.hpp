@@ -1,3 +1,4 @@
+/* 逐层调度候选扩展、Full、去重和 Top-B 合并，回读每辆车的候选路线与统计。 */
 // Beam Search consumes a previously built, immutable RR-V graph.
 #pragma once
 #include "search_window.hpp"

@@ -1,3 +1,4 @@
+/* 算法 9、10 的辅助函数。计算绕行代价和可行插入位置，提供比较候选与串行核对的逻辑。 */
 
 #ifndef _DRT_FULL_CLH_
 #define _DRT_FULL_CLH_

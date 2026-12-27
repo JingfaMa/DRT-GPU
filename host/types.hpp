@@ -1,3 +1,4 @@
+/* 定义车辆数据视图、订单约束、业务回调、调度参数和单个聚类转换后的输入。 */
 #ifndef _DRT_SRC3_TYPES_HPP_
 #define _DRT_SRC3_TYPES_HPP_
 

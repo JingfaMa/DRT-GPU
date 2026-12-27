@@ -1,3 +1,4 @@
+/* 为聚类模块提供兼容的排序与哈希表访问，处理比较回调和未对齐的哈希槽位。 */
 #ifndef DRT_CLUSTER_COMPAT_HPP
 #define DRT_CLUSTER_COMPAT_HPP
 

@@ -1,3 +1,4 @@
+# 指定 Git 应忽略的构建产物、测试输出、日志和本机编辑器配置。
 # Local builds and test outputs
 /build/
 /reports/

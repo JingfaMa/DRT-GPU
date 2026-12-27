@@ -1,3 +1,4 @@
+/* 定义 28 字节的紧凑订单，包含订单 ID 和精简的上下车字段，动态状态另存。 */
 
 #ifndef _DRT_GPU_REQUEST_H_
 #define _DRT_GPU_REQUEST_H_

@@ -1,3 +1,4 @@
+/* 验证搜索辅助函数的候选扩展、集合去重、节点排序和保留范围。 */
 #include "search.clh"
 #include <algorithm>
 #include <cassert>

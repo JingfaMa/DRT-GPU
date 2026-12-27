@@ -1,3 +1,4 @@
+/* 仅保留插入判断需要的上车点、下车点、人数、请求时间、等待和延误限制。 */
 
 #ifndef _DRT_GPU_EVENT_H_
 #define _DRT_GPU_EVENT_H_

@@ -1,3 +1,4 @@
+# 解析整轮性能日志，校验样本并导出逐轮数据和各阶段耗时中位数。
 """Check and export per-round raw samples and medians. All durations are ms."""
 import argparse
 import csv

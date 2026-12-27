@@ -1,3 +1,4 @@
+/* 为 RR 对照测试保留 72 字节的 src3 订单，并按 rr.cl 的顺序为订单对准备七项行驶时间。 */
 #pragma once
 #include "request.h"
 #include <vector>

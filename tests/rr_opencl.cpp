@@ -1,3 +1,4 @@
+/* 核对 RR 的三种服务顺序、时间边界、不可达路段和并行位图结果。 */
 #include "gpu.hpp"
 #include "host/rr_build.hpp"
 #include <random>

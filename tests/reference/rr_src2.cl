@@ -1,3 +1,4 @@
+/* 保存 src2 的逐行 RR 构建逻辑，作为并行算法 4 的设备端对照。 */
 
 #include "gpu/types.h"
 #include "gpu/event.h"

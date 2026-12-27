@@ -1,3 +1,4 @@
+/* 在 ARM64 上编译聚类模块与哈希表时，处理工具头文件中的 x86 平台限定。 */
 #ifndef DRT_CLUSTER_PLATFORM_H
 #define DRT_CLUSTER_PLATFORM_H
 /* Only used while compiling the two upstream translation units on

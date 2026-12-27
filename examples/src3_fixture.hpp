@@ -1,3 +1,4 @@
+/* 生成符合 src3 格式的示例订单、车辆事件和业务映射，也为回归测试提供相同输入。 */
 // Source-native inputs for both the CPU and end-to-end GPU tests.
 #pragma once
 #include "host/convert.hpp"

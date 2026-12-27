@@ -1,3 +1,4 @@
+# 核对 src3 的原始文件，在临时目录生成适配 OpenCL 1.2 的 RR 对照程序和修改记录。
 """Prepare a separate build copy. Never write in the upstream tree."""
 from pathlib import Path
 from hashlib import sha256

@@ -1,3 +1,4 @@
+/* 整轮入口 runClustered，串联聚类、RR、Fast、Full、RR-V 与 Search，汇总每个聚类的路线和统计。 */
 #ifndef DRT_CLUSTER_RUN_HPP
 #define DRT_CLUSTER_RUN_HPP
 

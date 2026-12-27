@@ -1,3 +1,4 @@
+/* 为已备好七项时间的输入按完整行分批，提交 buildRRParallel，保留旧版对照路径。 */
 // Eager src2 reference and legacy comparison. For raw src3 orders use
 // RRStream, which also splits within a row and builds the insertion table.
 #pragma once

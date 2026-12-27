@@ -1,3 +1,4 @@
+/* 检查聚类模块的覆盖、重叠、边界和异常输入，确认准备聚类时不会提前查询行驶时间。 */
 #include "examples/src3_fixture.hpp"
 #include "host/cluster.hpp"
 #include <cstdio>
