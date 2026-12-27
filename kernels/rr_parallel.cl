@@ -3,7 +3,7 @@
 #define _DRT_RR_PARALLEL_CL_
 
 #include "gpu/request.h"
-#include "travel.h"
+#include "kernels/travel.h"
 
 /* Algorithm 4. Preserve rr.cl's unsigned arithmetic and its checks on
  * the three legs actually driven in each sequence. The caller has

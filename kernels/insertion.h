@@ -3,7 +3,7 @@
 #ifndef _DRT_INSERTION_H_
 #define _DRT_INSERTION_H_
 
-#include "travel.h"
+#include "kernels/travel.h"
 
 #ifdef __OPENCL_C_VERSION__
 #define u32 uint

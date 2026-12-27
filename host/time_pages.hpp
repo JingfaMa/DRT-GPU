@@ -4,7 +4,7 @@
 
 #include "opencl_queue.hpp"
 #include "prepare.hpp"
-#include "full.h"
+#include "kernels/full.h"
 #include <memory>
 #include <functional>
 

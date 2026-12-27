@@ -3,7 +3,7 @@
 #ifndef _DRT_RRV_H_
 #define _DRT_RRV_H_
 
-#include "full.h"
+#include "kernels/full.h"
 
 #define DRT_SCAN_BLOCK  512u
 

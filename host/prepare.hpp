@@ -4,7 +4,7 @@
 #include "size.hpp"
 #include "host/candidate.hpp"
 #include "host/travel_times.hpp"
-#include "rrv.h"
+#include "kernels/rrv.h"
 
 namespace drt_example {
 struct Batch {

@@ -4,7 +4,7 @@
 #define _DRT_INSERTION_CLH_
 
 #include "gpu/request.h"
-#include "insertion.h"
+#include "kernels/insertion.h"
 
 #ifdef __OPENCL_C_VERSION__
 #define DRT_GLOBAL __global

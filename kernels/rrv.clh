@@ -2,8 +2,8 @@
 #ifndef _DRT_RRV_CLH_
 #define _DRT_RRV_CLH_
 
-#include "rrv.h"
-#include "insertion.clh"
+#include "kernels/rrv.h"
+#include "kernels/insertion.clh"
 
 #ifdef __OPENCL_C_VERSION__
 #define SEARCH_GLOBAL __global

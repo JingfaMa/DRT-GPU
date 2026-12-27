@@ -3,4 +3,4 @@
 * text=auto eol=lf
 /utils/** -text whitespace=cr-at-eol
 /utils/function.hpp -text whitespace=cr-at-eol,-space-before-tab
-/vehicle.h -text whitespace=-blank-at-eol
+/core/vehicle.h -text whitespace=-blank-at-eol

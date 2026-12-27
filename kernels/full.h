@@ -4,7 +4,7 @@
 #define _DRT_FULL_H_
 
 #include "gpu/types.h"
-#include "insertion.h"
+#include "kernels/insertion.h"
 
 /* Width of the cooperative OpenCL 1.2 kernel and its local cache.
  * These constants do not impose a limit on valid route lengths. */

@@ -3,7 +3,7 @@
 #define _DRT_TRAVEL_TIMES_HPP_
 
 #include "gpu/request.h"
-#include "travel.h"
+#include "kernels/travel.h"
 #include <array>
 #include <functional>
 #include <stdexcept>

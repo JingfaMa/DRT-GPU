@@ -2,12 +2,12 @@
 #ifndef _DRT_SEARCH_CLH_
 #define _DRT_SEARCH_CLH_
 
-#include "search.h"
-#include "rrv.clh"
+#include "kernels/search.h"
+#include "kernels/rrv.clh"
 
 #define DRT_SEARCH_SKIP (-1u)
 
 #ifdef __OPENCL_C_VERSION__
-#include "search_order.clh"
+#include "kernels/search_order.clh"
 #endif
 #endif /* _DRT_SEARCH_CLH_ */

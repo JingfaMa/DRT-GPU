@@ -1,8 +1,8 @@
 /* 算法 11 的并行入口。扩展候选、生成子节点、去重并为每辆车保留 Top-B，收集下一层与候选路线。 */
-#include "search.clh"
-#include "graph_ops.clh"
-#include "bitmap.clh"
-#include "full.cl"
+#include "kernels/search.clh"
+#include "kernels/graph_ops.clh"
+#include "kernels/bitmap.clh"
+#include "kernels/full.cl"
 
 /* Algorithm 11, lines 9--26. RR-V owns the unpruned first layer.
  * ctrl stores Full task count, retained parent count and error flags.

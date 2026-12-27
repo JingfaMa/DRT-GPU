@@ -2,7 +2,7 @@
 // Beam Search consumes a previously built, immutable RR-V graph.
 #pragma once
 #include "search_window.hpp"
-#include "search.h"
+#include "kernels/search.h"
 #include <functional>
 
 namespace drt_example {

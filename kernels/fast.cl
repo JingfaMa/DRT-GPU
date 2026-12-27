@@ -2,7 +2,7 @@
 #ifndef _DRT_FAST_CL_
 #define _DRT_FAST_CL_
 
-#include "insertion.clh"
+#include "kernels/insertion.clh"
 
 /* Keep the same validation precedence in the reference and cached paths.
  * In particular a direction rejection does not require a direct time. */
@@ -132,7 +132,7 @@ static inline i32 fastCheck(struct InsertionData const *d, struct Vehicle const 
 
 #ifdef __OPENCL_C_VERSION__
 
-#include "bitmap.clh"
+#include "kernels/bitmap.clh"
 
 /* Prefix of the ORIGINAL committed route. Before its first pickup,
  * every candidate on this vehicle sees the same clock and seat count.

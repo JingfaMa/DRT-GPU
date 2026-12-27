@@ -8,9 +8,9 @@
 #error "Include host/convert.hpp before the GPU host headers"
 #endif
 #define DRT_SRC3_HOST 1
-#include "engine.hpp"
-#include "vehicle.h"
-#include "point.h"
+#include "core/engine.hpp"
+#include "core/vehicle.h"
+#include "core/point.h"
 #include "host/prepare.hpp"
 #include <cstddef>
 

@@ -2,10 +2,10 @@
 #ifndef _DRT_RRV_CL_
 #define _DRT_RRV_CL_
 
-#include "rrv.clh"
-#include "graph_ops.clh"
-#include "fast.cl"
-#include "full.cl"
+#include "kernels/rrv.clh"
+#include "kernels/graph_ops.clh"
+#include "kernels/fast.cl"
+#include "kernels/full.cl"
 
 /*
  * RR-V graph construction, Eq. (20), Algorithm 11 lines 2--8.

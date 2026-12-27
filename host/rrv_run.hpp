@@ -1,6 +1,6 @@
 /* 调度 Fast、前缀和、任务打包、首层 Full 和 RR-V 建图，将设备上的图和首层节点传给 Search。 */
-// Standalone OpenCL 1.2 RR-V construction. Build rrv.cl by itself,
-// or include it alongside search.cl in the same program.
+// Standalone OpenCL 1.2 RR-V construction. Build kernels/rrv.cl by itself,
+// or include it alongside kernels/search.cl in the same program.
 #pragma once
 #include "opencl_queue.hpp"
 #include "prepare.hpp"

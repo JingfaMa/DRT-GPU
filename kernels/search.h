@@ -3,7 +3,7 @@
 #ifndef _DRT_SEARCH_H_
 #define _DRT_SEARCH_H_
 
-#include "rrv.h"
+#include "kernels/rrv.h"
 
 /* Two entries per lane in the local sorting network. */
 #define DRT_SEARCH_TILE 128u

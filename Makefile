@@ -11,7 +11,7 @@ $(BUILD)/libdrt-cluster.a: $(OBJECTS)
 $(BUILD):
 	mkdir -p $@
 
-$(BUILD)/cluster.o: cluster.cpp Makefile | $(BUILD)
+$(BUILD)/cluster.o: core/cluster.cpp Makefile | $(BUILD)
 	$(CXX) -O2 $(CPPFLAGS) $(CXXFLAGS) -std=gnu++17 -Wno-deprecated-declarations -I. -MMD -MP \
 		-include host/cluster_compat.hpp -c $< -o $@
 

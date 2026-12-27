@@ -2,8 +2,8 @@
 #ifndef _DRT_FULL_CL_
 #define _DRT_FULL_CL_
 
-#include "full.h"
-#include "full.clh"
+#include "kernels/full.h"
+#include "kernels/full.clh"
 
 /*
  * Algorithms 9 and 10 -- full insertion for a batch of search tasks.

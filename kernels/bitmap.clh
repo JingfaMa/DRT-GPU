@@ -2,7 +2,7 @@
 #ifndef _DRT_BITMAP_CLH_
 #define _DRT_BITMAP_CLH_
 
-#include "insertion.clh"
+#include "kernels/insertion.clh"
 
 #ifdef __OPENCL_C_VERSION__
 /* OpenCL 1.2, one group of 32 per word. A lane contributes at most one

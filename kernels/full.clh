@@ -3,8 +3,8 @@
 #ifndef _DRT_FULL_CLH_
 #define _DRT_FULL_CLH_
 
-#include "full.h"
-#include "insertion.clh"
+#include "kernels/full.h"
+#include "kernels/insertion.clh"
 
 #ifdef __OPENCL_C_VERSION__
 #define FULL_GLOBAL __global
