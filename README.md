@@ -11,7 +11,7 @@ DRT OpenCL 根据订单和车辆状态生成候选路线。CPU 负责订单聚�
 ```text
 DRT-GPU/
 ├── core/
-│   ├── cluster.cpp
+│   ├── cluster.cpp             # 算法 2、3 · 计算 OD 距离并对订单聚类
 │   ├── engine.hpp
 │   ├── event.h
 │   ├── network.h
@@ -49,19 +49,19 @@ DRT-GPU/
 │   ├── travel_times.hpp
 │   └── types.hpp
 ├── kernels/
-│   ├── bitmap.clh
+│   ├── bitmap.clh              # 合成 32 位位图，计算每个有效位的次序
 │   ├── fast.cl                 # 算法 8 · 快速筛选候选车单组合
 │   ├── full.cl                 # 算法 9、10 · 并行评估插入位置和绕行代价
 │   ├── full.h
-│   ├── graph_ops.clh
-│   ├── insertion.clh
+│   ├── graph_ops.clh           # 并行计算前缀和，按车辆对可行节点分组
+│   ├── insertion.clh           # 算法 5～7 · 初始化插入位置、检查路线约束和上下车顺序
 │   ├── insertion.h
 │   ├── rr_parallel.cl          # 算法 4 · 分批并行构建 RR 位图，主流程使用
 │   ├── rrv.cl                  # 公式（20）、算法 11 第 2～8 行 · 构建 RR-V 和首层搜索节点
-│   ├── rrv.clh
+│   ├── rrv.clh                 # 算法 11 · 根据插入结果生成搜索节点，更新已服务订单集合
 │   ├── rrv.h
 │   ├── search.cl               # 算法 11 第 9～26 行 · 扩展候选、去重、跨批归并与 Top-B 排名
-│   ├── search.h
+│   ├── search.h                # 算法 11 · 判断候选能否扩展、比较订单集合和节点优先级
 │   └── travel.h
 ├── utils/
 │   ├── function.hpp
@@ -105,8 +105,8 @@ DRT-GPU/
 | 8 | Fast 快速筛选车单组合 | [kernels/fast.cl](kernels/fast.cl)，批量筛选入口为 [screenRRV](kernels/rrv.cl) |
 | 9 | 计算插入一个事件增加的绕行代价 | [detour](kernels/full.cl) |
 | 10 | Full 评估可行位置，生成插入后的路线 | [fullCheck、buildFullGroup](kernels/full.cl) |
-| 11 第 2～8 行 | 结合 Fast 与 Full 构建 RR-V，按公式（20）确定车单边并生成首层节点 | [kernels/rrv.cl](kernels/rrv.cl) 与 [host/rrv_run.hpp](host/rrv_run.hpp) |
-| 11 第 9～26 行 | 扩展候选、复用 Full、去重、保留 Top-B 并选出每辆车的候选路线 | [kernels/search.cl](kernels/search.cl) 与 [host/search_run.hpp](host/search_run.hpp) |
+| 11 第 2～8 行 | 结合 Fast 与 Full 构建 RR-V，按公式（20）确定车单边并生成首层节点 | [kernels/rrv.cl](kernels/rrv.cl)、[searchMakeNode](kernels/rrv.clh) 与 [host/rrv_run.hpp](host/rrv_run.hpp) |
+| 11 第 9～26 行 | 扩展候选、复用 Full、去重、保留 Top-B 并选出每辆车的候选路线 | [kernels/search.cl](kernels/search.cl)、[扩展与比较规则](kernels/search.h) 与 [host/search_run.hpp](host/search_run.hpp) |
 
 **公共计算逻辑**　Fast 和 Full 通过 [insertion.clh](kernels/insertion.clh) 共用插入检查。Fast 和 RR-V 通过 [bitmap.clh](kernels/bitmap.clh) 合成位图。RR-V 和 Search 共用 [rrv.clh](kernels/rrv.clh) 的节点生成函数、[graph_ops.clh](kernels/graph_ops.clh) 的并行前缀和，以及 [full.cl](kernels/full.cl) 的 `buildFullGroup`。
 
