@@ -5,7 +5,7 @@
 #include <fstream>
 #include <memory>
 
-namespace drt_example {
+namespace drt {
   // One in-order queue per runtime. For callers that already own their
   // OpenCL context, pass an existing Queue directly to runClustered().
   class Runtime {

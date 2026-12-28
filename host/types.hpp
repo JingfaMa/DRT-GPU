@@ -1,20 +1,19 @@
 /* 定义车辆数据视图、订单约束、业务回调、调度参数和单个聚类转换后的输入。 */
-#ifndef _DRT_SRC3_TYPES_HPP_
-#define _DRT_SRC3_TYPES_HPP_
+#ifndef _DRT_HOST_TYPES_HPP_
+#define _DRT_HOST_TYPES_HPP_
 
-/* Include this entry point before the legacy host headers. src3 owns
- * the global names. The compact C++ types live under drt_gpu. */
+/* Core records use the global names. Keep compact device types in drt_gpu. */
 #if defined(_DRT_GPU_VEHICLE_H_) || defined(_DRT_GPU_REQUEST_H_) || defined(_DRT_GPU_POINT_H_)
 #error "Include host/convert.hpp before the GPU host headers"
 #endif
-#define DRT_SRC3_HOST 1
+#define DRT_USE_CORE_TYPES 1
 #include "core/engine.hpp"
 #include "core/vehicle.h"
 #include "core/point.h"
 #include "host/prepare.hpp"
 #include <cstddef>
 
-namespace drt::src3 {
+namespace drt {
   static_assert(sizeof(Event) == 34 && sizeof(Request) == 72);
   static_assert(sizeof(Vehicle) == 20 && offsetof(Vehicle, seq) == sizeof(Vehicle));
   static_assert(sizeof(drt_gpu::Request) == 28 && sizeof(drt_gpu::Vehicle) == 28);
@@ -51,11 +50,11 @@ namespace drt::src3 {
   };
 
   struct Prepared {
-    drt_example::Batch batch{};
-    drt_example::RRInput rr; /* streamed path keeps only the requests */
+    Batch batch{};
+    RRInput rr; /* streamed path keeps only the requests */
     TravelPlan plan;
     std::vector<u32> fleetRows; /* GPU row -> input vehicle row */
     double radius = 0;
   };
 }
-#endif /* _DRT_SRC3_TYPES_HPP_ */
+#endif /* _DRT_HOST_TYPES_HPP_ */

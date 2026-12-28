@@ -7,7 +7,7 @@
 #include "search_pages.hpp"
 #include <chrono>
 
-namespace drt_example {
+namespace drt {
 using Clock=std::chrono::steady_clock;
 inline double elapsedMs(Clock::time_point start) {
   return std::chrono::duration<double,std::milli>(Clock::now()-start).count();
@@ -310,4 +310,4 @@ inline std::vector<RVEdge> readRVEdges(Queue &q,const RRVGraph &g) {
   if(edges.size()!=g.edges) throw std::runtime_error("RR-V edge count mismatch");
   return edges;
 }
-} // namespace drt_example
+} // namespace drt

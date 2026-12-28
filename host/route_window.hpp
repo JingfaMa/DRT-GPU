@@ -1,11 +1,11 @@
 /* 在有限缓存中合并重复的有向节点对查询，批量调用 CPU 路径服务并把结果写到对应位置。 */
-#ifndef DRT_SRC3_ROUTE_WINDOW_HPP
-#define DRT_SRC3_ROUTE_WINDOW_HPP
+#ifndef DRT_HOST_ROUTE_WINDOW_HPP
+#define DRT_HOST_ROUTE_WINDOW_HPP
 
 #include "routing.hpp"
 #include <cstring>
 
-namespace drt::src3 {
+namespace drt {
   /* One fixed-size memo per round. A collision merely causes a later
    * re-query. Never retain the union of all pairs in overlapping clusters. */
   class RouteWindow {
@@ -64,13 +64,13 @@ namespace drt::src3 {
       if (engine.timeP) {
         ++ calls;
         if (engine.timeP(result, from, to, count) != count)
-          throw std::runtime_error("src3 incomplete timeP");
+          throw std::runtime_error("incomplete timeP");
       } else if (engine.timeM) {
         for (u32 i = 0, j; i < count; i = j) {
           for (j = i + 1; j < count && from[j] == from[i]; ++ j) {}
           ++ calls;
           if (engine.timeM(result + i, from[i], to + i, j - i) != j - i)
-            throw std::runtime_error("src3 incomplete timeM");
+            throw std::runtime_error("incomplete timeM");
         }
       } else {
         calls += count;

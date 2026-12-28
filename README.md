@@ -3,7 +3,7 @@
 
 DRT OpenCL 根据订单和车辆状态生成候选路线。CPU 负责订单聚类和行驶时间查询，GPU 并行构建订单与订单、车辆与订单之间的可行关系，搜索每辆车的候选路线。代码对应论文算法 2～11。跨聚类的最终派单由上层系统处理。
 
-**仓库可以独立构建。** 引擎接口、聚类、基础容器、主机调度及 OpenCL 源码均在仓库内，无需相邻的 `src`、`src 2` 或 `src 3` 目录。业务应用负责提供订单、车辆和路网行驶时间回调。
+**仓库可以独立构建。** 引擎接口、聚类、基础容器、主机调度及 OpenCL 源码均在仓库内，构建和运行均无需额外的源码目录。业务应用负责提供订单、车辆和路网行驶时间回调。
 
 [工程目录](#工程目录) · [构建与接入](#构建与接入) · [同名头文件与数据复用](#同名头文件与数据复用) · [算法与代码对应](#算法与代码对应) · [文件索引](#文件索引)
 
@@ -43,7 +43,7 @@ DRT-GPU/
 │   ├── cluster.hpp               # 算法 2、3 · 筛选待调度订单并调用聚类
 │   ├── cluster_compat.hpp        # 聚类排序与哈希表访问适配
 │   ├── cluster_platform.h        # ARM64 平台编译适配
-│   ├── cluster_run.hpp           # 单轮调度入口，汇总各聚类的候选路线
+│   ├── cluster_run.hpp           # 单聚类与整轮调度，共用 RR、RR-V 和 Search
 │   ├── convert.hpp               # 校验业务输入，转换车辆与订单
 │   ├── opencl_queue.hpp          # 设备缓冲区、任务提交和同步
 │   ├── prepare.hpp               # 整理单批订单、车辆与行驶时间
@@ -58,15 +58,13 @@ DRT-GPU/
 │   ├── search_run.hpp            # 算法 11 · 逐层调度搜索与回读结果
 │   ├── search_window.hpp         # 候选分批、工作区与跨批结果缓冲
 │   ├── size.hpp                  # 检查 32 位设备下标溢出
-│   ├── src3_run.hpp              # 单个聚类的调度入口
 │   ├── time_pages.hpp            # 时间表超出容量时按任务分页
 │   ├── travel_times.hpp          # 共享时间表布局与重复 OD 合并
 │   └── types.hpp                 # 车辆视图、业务映射与调度参数
 ├── kernels/                      # 并行算法、共享函数和数据布局
 │   ├── bitmap.clh                # 合并位图并计算有效位的次序
 │   ├── fast.cl                   # 算法 8 · Fast 快速筛选车单组合
-│   ├── full.cl                   # 算法 9、10 · 工作组并行执行 Full 插入
-│   ├── full.clh                  # 算法 9、10 · 绕行代价与插入位置选择
+│   ├── full.cl                   # 算法 9、10 · 计算绕行代价，工作组并行选择插入位置
 │   ├── full.h                    # Full 任务、工作组分工与缓存大小
 │   ├── graph_ops.clh             # RR-V 和 Search 共用的前缀和与分组
 │   ├── insertion.clh             # 算法 5～7 · 位置初始化、约束与兼容检查
@@ -75,10 +73,8 @@ DRT-GPU/
 │   ├── rrv.cl                    # 公式（20）、算法 11 第 2～8 行 · 构建 RR-V 和首层
 │   ├── rrv.clh                   # 算法 11 · 将可行插入转换为搜索节点
 │   ├── rrv.h                     # 车单图与搜索共用的任务、节点和位图
-│   ├── search.cl                 # 算法 11 第 9～26 行 · 逐层扩展并选出路线
-│   ├── search.clh                # 算法 11 · 引入节点操作和并行排序函数
+│   ├── search.cl                 # 算法 11 第 9～26 行 · 候选扩展、去重、跨批归并与 Top-B
 │   ├── search.h                  # 算法 11 · 扩展条件、集合比较和优先级
-│   ├── search_order.clh          # 算法 11 第 18～20 行 · 去重、归并和 Top-B
 │   └── travel.h                  # RR 行记录、插入订单与行驶时间索引
 ├── utils/                        # 通用类型、容器和基础工具
 │   ├── function.hpp              # 排序和数值比较
@@ -115,25 +111,33 @@ DRT-GPU/
 
 ### 调用约定
 
-1. 应用先包含 `drt.hpp`，创建 `drt_example::Runtime`。第一个参数是包含 `program.cl` 的目录，第二个参数可用设备名片段（如 `P5000`）指定 GPU。
+1. 应用先包含 `drt.hpp`，创建 `drt::Runtime`。第一个参数是包含 `program.cl` 的目录，第二个参数可用设备名片段（如 `P5000`）指定 GPU。
 2. 为 [drt::Engine](core/engine.hpp) 绑定行驶时间回调。节点对有方向，返回值以秒为单位。一次调度内保持路网和计时基准一致。
 3. 用 [VehicleView、Round 和 Bindings](host/types.hpp) 描述车辆序列、调度时刻、搜索宽度和业务字段映射。
-4. 调用 [runClustered](host/cluster_run.hpp) 处理整轮订单。如果调用方已有聚类，使用 [runSrc3](host/src3_run.hpp) 直接处理单个聚类。
+4. 根据输入选择 [host/cluster_run.hpp](host/cluster_run.hpp) 中的入口。两种入口都在设备上构建 RR 位图，供 RR-V 和 Search 复用。
+
+| 手头的输入 | 调用方式 | 返回值 |
+| --- | --- | --- |
+| 原始订单池和车辆 | `drt::runClustered(q, engine, orders, count, fleet, round, bindings, radius)` | `RoundResult`，含各聚类的订单 ID、车辆行号、候选路线和统计 |
+| 已知聚类的订单 ID | `drt::runCluster(q, engine, orders, count, cluster, fleet, round, bindings)` | `Output`，含该聚类的候选路线和统计 |
+| 已由 `drt::prepare` 备好完整行驶时间的输入 | `drt::runCluster(q, prepared)` | `Output`，复用已准备的行驶时间 |
+
+`q` 由 `runtime.get()` 提供。前两种调用按内存预算分批查询行驶时间，整轮内各聚类共用同一个缓存。单聚类的 `Output.launches` 统计所有阶段的 Kernel 启动次数。整轮中每个聚类的总次数为 `rrCalls + rvCalls + proposals.launches`，分别对应 RR 构建、含 Fast 和首层 Full 的 RR-V 构建、后续搜索。
 
 以下函数由业务应用调用。运行环境可在多轮调度间复用。
 
 ```cpp
 #include "drt.hpp"
 
-drt_example::RoundResult schedule(
-    drt_example::Runtime &runtime, drt::Engine &engine,
+drt::RoundResult schedule(
+    drt::Runtime &runtime, drt::Engine &engine,
     Request const *orders, u32 count,
-    std::vector<drt::src3::VehicleView> const &fleet,
-    drt::src3::Round const &round, drt::src3::Bindings const &bindings,
+    std::vector<drt::VehicleView> const &fleet,
+    drt::Round const &round, drt::Bindings const &bindings,
     f32 radius)
 {
-    return drt_example::runClustered(runtime.get(), engine, orders, count,
-                                     fleet, round, bindings, radius);
+    return drt::runClustered(runtime.get(), engine, orders, count,
+                             fleet, round, bindings, radius);
 }
 ```
 
@@ -148,6 +152,10 @@ c++ -std=c++17 -O2 -I. app.cpp build/libdrt-cluster.a -framework OpenCL -o app
 ```
 
 ## 同名头文件与数据复用
+
+在 `kernels/` 中，`.h` 存放主机与设备共享的数据布局、常量和规则，`.cl` 放 Kernel 及本模块专用的辅助函数，`.clh` 留给多个模块共同引用的 OpenCL 代码。比如 [full.h](kernels/full.h) 约定任务格式，[full.cl](kernels/full.cl) 用这个格式计算插入位置，[insertion.clh](kernels/insertion.clh) 则让 Fast 和 Full 使用相同的约束检查。
+
+其余三个共享头也各有调用方。Fast 与 Search 共用 [bitmap.clh](kernels/bitmap.clh) 的位图操作，RR-V 与 Search 共用 [rrv.clh](kernels/rrv.clh) 的节点操作和 [graph_ops.clh](kernels/graph_ops.clh) 的前缀和与分组操作。
 
 业务应用通过 [drt.hpp](drt.hpp) 直接使用 `core/` 中的订单和车辆。主机在 [host/convert.hpp](host/convert.hpp) 建立订单下标，展开车辆事件，并补充可出发时刻。各阶段按自己的访问方式读取这些数据。下表的大小来自当前 C++ 结构布局，单位为字节，不代表整批上传量。
 
@@ -190,10 +198,10 @@ c++ -std=c++17 -O2 -I. app.cpp build/libdrt-cluster.a -framework OpenCL -o app
 | 6 | 检查插入后的时间、载客量等约束 | [check、checkInsertion](kernels/insertion.clh) |
 | 7 | 检查上下车位置及先后关系 | [compatible](kernels/insertion.clh) |
 | 8 | Fast 快速筛选车单组合 | [kernels/fast.cl](kernels/fast.cl)，批量筛选入口为 [screenRRV](kernels/rrv.cl) |
-| 9 | 计算插入一个事件增加的绕行代价 | [detour](kernels/full.clh) |
-| 10 | Full 评估可行位置，生成插入后的路线 | [fullCheck](kernels/full.clh) 与 [buildFullGroup](kernels/full.cl) |
+| 9 | 计算插入一个事件增加的绕行代价 | [detour](kernels/full.cl) |
+| 10 | Full 评估可行位置，生成插入后的路线 | [fullCheck、buildFullGroup](kernels/full.cl) |
 | 11 第 2～8 行 | 结合 Fast 与 Full 构建 RR-V，按公式（20）确定车单边并生成首层节点 | [kernels/rrv.cl](kernels/rrv.cl) 与 [host/rrv_run.hpp](host/rrv_run.hpp) |
-| 11 第 9～26 行 | 扩展候选、复用 Full、去重、保留 Top-B 并选出每辆车的候选路线 | [kernels/search.cl](kernels/search.cl)、[排序与归并](kernels/search_order.clh) 与 [host/search_run.hpp](host/search_run.hpp) |
+| 11 第 9～26 行 | 扩展候选、复用 Full、去重、保留 Top-B 并选出每辆车的候选路线 | [kernels/search.cl](kernels/search.cl) 与 [host/search_run.hpp](host/search_run.hpp) |
 
 **聚类排序的差异**　论文算法 3 第 4～5 行按邻居距离之和升序排列。当前 `Engine::cluster` 对半径内的每个邻居累加 `radius - d`，按累计值降序排列。当邻居数量不同时，两种规则可能给出不同的处理顺序。
 
@@ -249,7 +257,7 @@ c++ -std=c++17 -O2 -I. app.cpp build/libdrt-cluster.a -framework OpenCL -o app
 
 | 文件 | 用途 |
 | --- | --- |
-| [`drt.hpp`](drt.hpp) | 对外提供整轮和单聚类调度接口，先引入 src3 原始类型，再加载 GPU 适配与运行环境。 |
+| [`drt.hpp`](drt.hpp) | 对外提供整轮和单聚类调度接口，先引入核心数据类型，再加载 GPU 适配与运行环境。 |
 | [`program.cl`](program.cl) | 汇集 RR、RR-V 和 Search 的 OpenCL 源码。RR-V 还会引入 Fast 与 Full。 |
 | [`kernels/rr_parallel.cl`](kernels/rr_parallel.cl) | 算法 4。`buildRRWindow` 并行构建有向 RR 位图并复用行驶时间，`buildRRParallel` 支持已备好时间的整行批次。 |
 | [`kernels/travel.h`](kernels/travel.h) | 定义插入所需的订单字段、RR 行记录和时间表布局，统一各阶段查找有向行驶时间的下标。 |
@@ -257,15 +265,12 @@ c++ -std=c++17 -O2 -I. app.cpp build/libdrt-cluster.a -framework OpenCL -o app
 | [`kernels/insertion.clh`](kernels/insertion.clh) | 算法 5～7。初始化插入位置、检查路线约束，并判断上下车位置的先后关系是否合法。 |
 | [`kernels/fast.cl`](kernels/fast.cl) | 算法 8。按方向、时间与路线约束快速筛选车辆和订单，生成候选位图，供 RR-V 使用。 |
 | [`kernels/full.h`](kernels/full.h) | 定义一次完整插入的输入 `FullTask`、工作组分工和局部缓存大小。 |
-| [`kernels/full.clh`](kernels/full.clh) | 算法 9、10 的辅助函数。计算绕行代价和可行插入位置，提供比较候选与串行核对的逻辑。 |
-| [`kernels/full.cl`](kernels/full.cl) | 算法 9、10 的并行入口 `buildFullGroup`。一个工作组分成多个小组，分别评估插入任务，供 RR-V 和 Search 调用。 |
+| [`kernels/full.cl`](kernels/full.cl) | 算法 9、10。计算绕行代价和可行插入位置。`buildFullGroup` 将一个工作组分成多个小组，并行评估 RR-V 和 Search 提供的插入任务。 |
 | [`kernels/rrv.h`](kernels/rrv.h) | 定义 RR-V 与 Search 共用的配置、任务、节点、车辆区间、状态位及位图访问方法。 |
 | [`kernels/rrv.clh`](kernels/rrv.clh) | 将车单组合转换为插入任务，处理插入状态，并把可行结果转换为搜索节点。 |
 | [`kernels/rrv.cl`](kernels/rrv.cl) | 从 Fast 位图提取候选，汇总 Full 的可行结果，生成车辆到订单的边和算法 11 的第一层节点。 |
 | [`kernels/search.h`](kernels/search.h) | 定义算法 11 的候选扩展条件、已服务订单集合比较和节点优先级规则。 |
-| [`kernels/search.clh`](kernels/search.clh) | 汇集算法 11 的节点操作与并行排序函数，定义无效候选的标记。 |
-| [`kernels/search.cl`](kernels/search.cl) | 算法 11 的并行入口。扩展候选、生成子节点、去重并为每辆车保留 Top-B，收集下一层与候选路线。 |
-| [`kernels/search_order.clh`](kernels/search_order.clh) | 实现 GPU 分桶、同集合节点择优、分块排序和归并，用于跨批去重与 Top-B 排名。 |
+| [`kernels/search.cl`](kernels/search.cl) | 算法 11 第 9～26 行。扩展候选、生成子节点，第 18～20 行按已服务订单集合去重，分块排序并跨批归并每辆车的 Top-B。 |
 | [`kernels/bitmap.clh`](kernels/bitmap.clh) | 把工作项的判断结果合成 32 位位图，计算某个有效位在当前字中的顺序。 |
 | [`kernels/graph_ops.clh`](kernels/graph_ops.clh) | 提供 RR-V 与 Search 共用的并行前缀和与节点分组操作，把候选计数转换成连续存储位置。 |
 
@@ -290,8 +295,7 @@ c++ -std=c++17 -O2 -I. app.cpp build/libdrt-cluster.a -framework OpenCL -o app
 | [`host/cluster_platform.h`](host/cluster_platform.h) | 在 ARM64 上编译聚类模块与哈希表时，处理工具头文件中的 x86 平台限定。 |
 | [`host/cluster_compat.hpp`](host/cluster_compat.hpp) | 为聚类模块提供兼容的排序与哈希表访问，处理比较回调和未对齐的哈希槽位。 |
 | [`host/cluster.hpp`](host/cluster.hpp) | 从订单池筛出待调度订单，调用 `Engine::cluster`，检查订单覆盖范围并逐个处理聚类。 |
-| [`host/cluster_run.hpp`](host/cluster_run.hpp) | 整轮入口 `runClustered`，串联聚类、RR、Fast、Full、RR-V 与 Search，汇总每个聚类的路线和统计。 |
-| [`host/src3_run.hpp`](host/src3_run.hpp) | 单聚类入口 `runSrc3`，支持直接传入原始数据或已经备好行驶时间的输入。 |
+| [`host/cluster_run.hpp`](host/cluster_run.hpp) | 单聚类入口 `runCluster` 与整轮入口 `runClustered` 共用 RR、Fast、Full、RR-V 与 Search 调度，汇总路线与统计。 |
 
 ### 主机端的行驶时间与 RR 批次 `host/`
 

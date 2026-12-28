@@ -2,7 +2,7 @@
 #pragma once
 #include "rrv_run.hpp"
 
-namespace drt_example {
+namespace drt {
 // The two compact frontiers are independent of the number of expansions.
 // If even a single layer is smaller than V*B, its raw ranges suffice.
 struct Frontier {
@@ -79,4 +79,4 @@ struct SearchTrace {
   u32 tasks=0, step=0, windows=0, full=0, tail=0;
   u32 calls(u32 k) const {return k+1==windows?tail:full;}
 };
-} // namespace drt_example
+} // namespace drt

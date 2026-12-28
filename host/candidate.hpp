@@ -62,7 +62,7 @@ inline drt_gpu::Point unitDirection(drt_gpu::Point p) {
   return length ? drt_gpu::Point{p.x / length, p.y / length} : drt_gpu::Point{0, 0};
 }
 
-/* Both front ends share radius expansion and direction tests. A src3
+/* Both front ends share radius expansion and direction tests. A core
  * event has its own coordinates even when two events use the same node. */
 template<class VehiclePosition, class Axis>
 Candidates candidateRows(std::vector<drt_gpu::Point> const &headings,

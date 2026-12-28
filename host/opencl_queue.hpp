@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-namespace drt_example {
+namespace drt {
 inline void checkCL(cl_int rc, const char *where) {
   if(rc!=CL_SUCCESS) throw std::runtime_error(std::string(where)+" OpenCL "+std::to_string(rc));
 }
@@ -167,4 +167,4 @@ public:
   }
 };
 
-} // namespace drt_example
+} // namespace drt

@@ -97,7 +97,7 @@ static inline void rrStore(global u32 *keys, u32 groups, u32 nodes,
   storeLeg(data, nodes, d, e, t[3]);
 }
 
-/* src3 seven-leg order. Each group writes one word of one source row.
+/* Seven-leg order from core/rr.cl. Each group writes one word of one source row.
  * Only 8/16-column windows can share a word across successive launches.
  * Base zero within a word always replaces it, including stale high bits. */
 __attribute__ ((reqd_work_group_size(32, 1, 1)))

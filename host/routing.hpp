@@ -1,18 +1,18 @@
 /* 适配 Engine 的三种行驶时间回调，预取直达和跨订单路段，并检查返回数量及缺失值。 */
-#ifndef _DRT_SRC3_ROUTING_HPP_
-#define _DRT_SRC3_ROUTING_HPP_
+#ifndef _DRT_HOST_ROUTING_HPP_
+#define _DRT_HOST_ROUTING_HPP_
 
 #include "types.hpp"
 #include <unordered_set>
 
-namespace drt::src3 {
+namespace drt {
 
   /* Eager conversion finishes all callbacks at preparation time. The
    * streaming runner needs the snapshot through the final Search layer.
    * No callback pointer reaches the GPU. */
   inline u32 seconds(u32 value) {
     if (value == DRT_TIME_MISSING)
-      throw std::runtime_error("src3 missing travel time");
+      throw std::runtime_error("missing travel time");
     return value; /* -1u denotes a known unreachable road */
   }
 
@@ -21,11 +21,11 @@ namespace drt::src3 {
       return seconds(engine.timeS(from, to));
     u32 result = DRT_TIME_MISSING;
     if (!engine.timeM && !engine.timeP)
-      throw std::invalid_argument("src3 missing routing callback");
+      throw std::invalid_argument("missing routing callback");
     u32 const count = engine.timeM ? engine.timeM(&result, from, &to, 1)
                                    : engine.timeP(&result, &from, &to, 1);
     if (count != 1)
-      throw std::runtime_error("src3 incomplete single route");
+      throw std::runtime_error("incomplete single route");
     return seconds(result);
   }
 
@@ -56,7 +56,7 @@ namespace drt::src3 {
     if (!from.empty()) {
       result.assign(from.size(), DRT_TIME_MISSING);
       if (engine.timeP(result.data(), from.data(), to.data(), (u32)from.size()) != from.size())
-        throw std::runtime_error("src3 incomplete timeP");
+        throw std::runtime_error("incomplete timeP");
       for (size_t i = 0; i < result.size(); ++ i)
         cache.importLeg(from[i], to[i], seconds(result[i]));
     }
@@ -68,13 +68,13 @@ namespace drt::src3 {
       if (to.empty())
         continue;
       if (to.size() > UINT32_MAX)
-        throw std::length_error("src3 timeM size");
+        throw std::length_error("timeM size");
       result.assign(to.size(), DRT_TIME_MISSING);
       if (engine.timeM(result.data(), p, to.data(), (u32)to.size()) != to.size())
-        throw std::runtime_error("src3 incomplete timeM");
+        throw std::runtime_error("incomplete timeM");
       for (size_t i = 0; i < result.size(); ++ i)
         cache.importLeg(p, to[i], seconds(result[i]));
     }
   }
 }
-#endif /* _DRT_SRC3_ROUTING_HPP_ */
+#endif /* _DRT_HOST_ROUTING_HPP_ */

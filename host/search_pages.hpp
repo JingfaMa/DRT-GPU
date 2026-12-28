@@ -3,7 +3,7 @@
 #include "time_pages.hpp"
 #include <unordered_map>
 
-namespace drt_example {
+namespace drt {
   // One dictionary per invocation of runBeamSearch. Only the exact u32
   // travel times are interned. Route direction and slot order stay intact.
   struct PageCodes {

@@ -16,7 +16,7 @@ namespace drt_gpu {
 
 #ifdef __cplusplus
 } /* namespace drt_gpu */
-#ifndef DRT_SRC3_HOST
+#ifndef DRT_USE_CORE_TYPES
 using drt_gpu::Point;
 #endif
 #endif

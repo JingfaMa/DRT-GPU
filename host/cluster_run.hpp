@@ -1,11 +1,13 @@
-/* 整轮入口 runClustered，串联聚类、RR、Fast、Full、RR-V 与 Search，汇总每个聚类的路线和统计。 */
+/* 单聚类与整轮调度共用 RR、Fast、Full、RR-V 和 Search，按聚类汇总路线与统计。 */
 #ifndef DRT_CLUSTER_RUN_HPP
 #define DRT_CLUSTER_RUN_HPP
 
-#include "host/cluster.hpp"
-#include "src3_run.hpp"
+#include "cluster.hpp"
+#include "rr_build.hpp"
+#include "rr_stream.hpp"
+#include "search_run.hpp"
 
-namespace drt_example {
+namespace drt {
   struct ClusterResult {
     std::vector<u32> ids;       // served bit j -> original request id
     std::vector<u32> fleetRows; // local vehicle index -> original fleet row
@@ -15,7 +17,7 @@ namespace drt_example {
   };
 
   struct RoundResult {
-    drt::src3::ClusterStats cpu;
+    ClusterStats cpu;
     StreamStats stream;
     std::vector<ClusterResult> clusters;
     double totalMs = 0;
@@ -32,78 +34,126 @@ namespace drt_example {
   };
 
   // Optional audit before the next cluster reuses this graph's buffers.
-  using ClusterAudit = std::function<void(u32, drt::src3::Prepared const &,
+  using ClusterAudit = std::function<void(u32, Prepared const &,
                                           RRVGraph const &, Output const &)>;
 
-  inline RoundResult runClustered(Queue &q, drt::Engine &engine, Request const *reqs, u32 num,
-                                  std::vector<drt::src3::VehicleView> const &cars,
-                                  drt::src3::Round const &round, drt::src3::Bindings const &bind,
+  namespace detail {
+    // Process the graph before the next cluster reuses its device buffers.
+    template<class Consume>
+    void runStreamed(Queue &q, RRStream &stream, Prepared &data, ClusterResult &r,
+                     StageTimes *times, Consume consume) {
+      auto const &b = data.batch;
+      if (!b.rr.empty() || data.rr.cluster.size() != b.cfg.num)
+        throw std::invalid_argument("inconsistent RR input");
+      if (!b.cfg.nvehs)
+        return;
+      try {
+        u32 const before = q.launches;
+        auto const t = Clock::now();
+        auto const buffers = stream.build(data);
+        r.rrCalls = q.launches - before;
+        if (times) {
+          q.finish();
+          times->rr += elapsedMs(t);
+        }
+        RRVTimings rv;
+        auto const graph = runRRV(q, b, buffers.bitmap, times ? &rv : nullptr, buffers.travel);
+        r.fast = graph.first.layer.num;
+        r.edges = graph.edges;
+        r.rvCalls = graph.launches;
+        r.fastBatches = graph.fastBatches;
+        r.fullBatches = graph.fullBatches;
+        SearchTimings beam;
+        auto const uploaded = q.uploadedBytes;
+        r.proposals = runBeamSearch(q, graph, {}, times ? &beam : nullptr);
+        if (graph.rr != buffers.bitmap || q.uploadedBytes - uploaded != r.proposals.pageUpload ||
+            (!graph.travel.pages && (r.proposals.pageRead || r.proposals.pageUpload)))
+          throw std::logic_error("Device RR was not retained");
+        if (times) {
+          times->upload += rv.upload;
+          times->fast += rv.fast;
+          times->full += rv.full;
+          times->rvOther += graph.buildMs - rv.upload - rv.fast - rv.full;
+          times->search += r.proposals.beamMs;
+          times->expand += beam.expand;
+          times->deeperFull += beam.full;
+          times->unique += beam.dedup;
+          times->top += beam.top;
+          times->read += beam.read;
+        }
+        consume(graph);
+      } catch (...) {
+        q.drain(); // data owns the sources of nonblocking writes
+        throw;
+      }
+    }
+  }
+
+  // A single cluster reports the cost of all stages in one Output.
+  inline Output runCluster(Queue &q, Engine const &engine, Request const *reqs, u32 num,
+                           Cluster const &cluster, std::vector<VehicleView> const &cars,
+                           Round const &round, Bindings const &bind, StreamLimits limits = {}) {
+    auto state = snapshot(reqs, num, cars, round, bind);
+    auto data = prepareCluster(state, nullptr, engine, reqs, cluster, cars, round, bind);
+    if (!data.batch.cfg.nvehs)
+      return {};
+    RRStream stream(q, engine, limits);
+    ClusterResult r;
+    u32 const start = q.launches;
+    detail::runStreamed(q, stream, data, r, nullptr, [&](RRVGraph const &graph) {
+      r.proposals.controlBytes += graph.controlBytes;
+      r.proposals.launches = q.launches - start;
+    });
+    return std::move(r.proposals);
+  }
+
+  // An already materialized time table only needs the row-based RR builder.
+  inline Output runCluster(Queue &q, Prepared const &input) {
+    auto const &b = input.batch;
+    if (!b.rr.empty() || rrColumns(input.rr) != b.cfg.num)
+      throw std::invalid_argument("inconsistent RR inputs");
+    if (!b.cfg.nvehs)
+      return {};
+    u32 const start = q.launches;
+    try {
+      auto const bitmap = enqueueRR(q, input.rr, b.Tk);
+      auto out = runSearch(q, b, {}, bitmap);
+      out.launches = q.launches - start;
+      return out;
+    } catch (...) {
+      q.drain();
+      throw;
+    }
+  }
+
+  // Keep one bounded routing cache for the round. Report launches per stage.
+  inline RoundResult runClustered(Queue &q, Engine &engine, Request const *reqs, u32 num,
+                                  std::vector<VehicleView> const &cars,
+                                  Round const &round, Bindings const &bind,
                                   f32 radius, StageTimes *times = nullptr,
                                   ClusterAudit const &audit = {},
-                                  drt::src3::StreamLimits limits = {}) {
+                                  StreamLimits limits = {}) {
     auto const start = Clock::now();
     if (times) *times = {};
     RoundResult out;
     RRStream stream(q, engine, limits);
     u64 diagnosticBytes = 0;
-    out.cpu = drt::src3::forEachCluster(engine, reqs, num, cars, round, bind, radius,
-      [&](u32 j, drt::Cluster const &c, drt::src3::Prepared &data) {
+    out.cpu = forEachCluster(engine, reqs, num, cars, round, bind, radius,
+      [&](u32 j, Cluster const &c, Prepared &data) {
         out.clusters.emplace_back();
         auto &r = out.clusters.back();
         r.ids.assign(c.ids, c.ids + c.sz);
-        r.fleetRows = data.fleetRows;
-        auto const &b = data.batch;
-        if (!b.rr.empty() || data.rr.cluster.size() != b.cfg.num)
-          throw std::invalid_argument("src3 inconsistent RR input");
-        if (!b.cfg.nvehs)
-          return;
-        try {
-          u32 const before = q.launches;
-          auto const t = Clock::now();
-          auto const buffers = stream.build(data);
-          auto const bitmap = buffers.bitmap;
-          r.rrCalls = q.launches - before;
-          if (times) {
-            q.finish();
-            times->rr += elapsedMs(t);
-          }
-          RRVTimings rv;
-          auto const graph = runRRV(q, b, bitmap, times ? &rv : nullptr, buffers.travel);
-          r.fast = graph.first.layer.num;
-          r.edges = graph.edges;
-          r.rvCalls = graph.launches;
-          r.fastBatches = graph.fastBatches;
-          r.fullBatches = graph.fullBatches;
+        detail::runStreamed(q, stream, data, r, times, [&](RRVGraph const &graph) {
           out.pagedClusters += bool(graph.travel.pages);
-          SearchTimings beam;
-          auto const uploaded = q.uploadedBytes;
-          r.proposals = runBeamSearch(q, graph, {}, times ? &beam : nullptr);
           out.pageUpload += graph.pageUpload + r.proposals.pageUpload;
           out.pageRead += graph.pageRead + r.proposals.pageRead;
-          if (graph.rr != bitmap || q.uploadedBytes - uploaded != r.proposals.pageUpload ||
-              (!graph.travel.pages && (r.proposals.pageRead || r.proposals.pageUpload)))
-            throw std::logic_error("Device RR was not retained");
-          if (times) {
-            times->upload += rv.upload;
-            times->fast += rv.fast;
-            times->full += rv.full;
-            times->rvOther += graph.buildMs - rv.upload - rv.fast - rv.full;
-            times->search += r.proposals.beamMs;
-            times->expand += beam.expand;
-            times->deeperFull += beam.full;
-            times->unique += beam.dedup;
-            times->top += beam.top;
-            times->read += beam.read;
-          }
           if (audit) {
             auto const beforeAudit = q.uploadedBytes;
             audit(j, data, graph, r.proposals);
             diagnosticBytes += q.uploadedBytes - beforeAudit;
           }
-        } catch (...) {
-          q.drain(); // data owns the sources of nonblocking writes
-          throw;
-        }
+        });
+        r.fleetRows = std::move(data.fleetRows);
       });
     out.stream = stream.report();
     out.stream.uploaded -= diagnosticBytes;

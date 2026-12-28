@@ -1,12 +1,12 @@
 /* 从订单池筛出待调度订单，调用 Engine::cluster，检查订单覆盖范围并逐个处理聚类。 */
-#ifndef DRT_SRC3_CLUSTER_HPP
-#define DRT_SRC3_CLUSTER_HPP
+#ifndef DRT_HOST_CLUSTER_HPP
+#define DRT_HOST_CLUSTER_HPP
 
 #include "convert.hpp"
 #include <memory>
 #include <limits>
 
-namespace drt::src3 {
+namespace drt {
   using RoundClock = std::chrono::steady_clock;
   inline double msSince(RoundClock::time_point t) {
     return std::chrono::duration<double, std::milli>(RoundClock::now() - t).count();
@@ -34,7 +34,7 @@ namespace drt::src3 {
         auto const &d = r.dropoff;
         if (!std::isfinite(p.x) || !std::isfinite(p.y) ||
             !std::isfinite(d.x) || !std::isfinite(d.y))
-          throw std::invalid_argument("src3 non-finite request position");
+          throw std::invalid_argument("non-finite request position");
         x0 = std::min(x0, f32(p.x));
         y0 = std::min(y0, f32(p.y));
         x1 = std::max(x1, f32(p.x));
@@ -44,12 +44,12 @@ namespace drt::src3 {
         f32 const span = (hi - lo) / radius;
         if (!std::isfinite(span) || span >= INT32_MAX / 2 ||
             !std::isfinite(lo + radius * (std::ceil(span) + 1)))
-          throw std::length_error("src3 cluster extent");
+          throw std::length_error("cluster extent");
         return (u64)std::ceil(span) + 1;
       };
       // The original index adds the column to a row offset in f32.
       if (cells(x0, x1) * cells(y0, y1) >= (1u << 24))
-        throw std::length_error("src3 grid exceeds exact f32 cell indexing");
+        throw std::length_error("grid exceeds exact f32 cell indexing");
     }
   }
 
@@ -61,7 +61,7 @@ namespace drt::src3 {
                               std::vector<VehicleView> const &cars, Round const &round,
                               Bindings const &bind, f32 radius, Consume consume) {
     if (!std::isfinite(radius) || radius <= 0)
-      throw std::invalid_argument("src3 cluster radius must be positive and finite");
+      throw std::invalid_argument("cluster radius must be positive and finite");
     auto const begin = RoundClock::now();
     ClusterStats stats;
     auto state = snapshot(reqs, num, cars, round, bind);
@@ -81,7 +81,7 @@ namespace drt::src3 {
     stats.clusterMs = msSince(start);
     std::unique_ptr<Cluster, detail::Release> holder(raw, detail::Release{stats.clusters});
     if (!raw || !stats.clusters)
-      throw std::runtime_error("src3 failed to cluster pending requests");
+      throw std::runtime_error("failed to cluster pending requests");
 
     // Check coverage before submitting any work. Overlap between clusters
     // is meaningful. A repeated id inside one cluster is not.
@@ -90,7 +90,7 @@ namespace drt::src3 {
     for (u32 j = 0; j < stats.clusters; ++ j) {
       auto const &c = raw[j];
       if (!c.ids || !c.sz || c.sz > c.msz || c.sz > stats.pending)
-        throw std::runtime_error("src3 invalid cluster dimensions");
+        throw std::runtime_error("invalid cluster dimensions");
       stats.singletons += c.sz == 1;
       stats.largest = std::max(stats.largest, c.sz);
       stats.memberships += c.sz;
@@ -98,13 +98,13 @@ namespace drt::src3 {
       for (u32 k = 0; k < c.sz; ++ k) {
         u32 const r = state.index.at(c.ids[k]);
         if (!state.pending(r) || last[r] == j)
-          throw std::runtime_error("src3 repeated or committed cluster member");
+          throw std::runtime_error("repeated or committed cluster member");
         covered += last[r] == UINT32_MAX;
         last[r] = j;
       }
     }
     if (covered != stats.pending)
-      throw std::runtime_error("src3 incomplete order coverage");
+      throw std::runtime_error("incomplete order coverage");
     stats.preparationMs = msSince(begin) - stats.clusterMs;
     for (u32 j = 0; j < stats.clusters; ++ j) {
       auto const t = RoundClock::now();
@@ -115,4 +115,4 @@ namespace drt::src3 {
     return stats;
   }
 }
-#endif /* DRT_SRC3_CLUSTER_HPP */
+#endif /* DRT_HOST_CLUSTER_HPP */

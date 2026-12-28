@@ -1,6 +1,6 @@
 /* 当共享时间表超过容量时，按插入任务收集需要的有向路段，构建可复用的时间页。 */
-#ifndef DRT_EXAMPLE_TIME_PAGES_HPP
-#define DRT_EXAMPLE_TIME_PAGES_HPP
+#ifndef DRT_HOST_TIME_PAGES_HPP
+#define DRT_HOST_TIME_PAGES_HPP
 
 #include "opencl_queue.hpp"
 #include "prepare.hpp"
@@ -8,7 +8,7 @@
 #include <memory>
 #include <functional>
 
-namespace drt_example {
+namespace drt {
   /* A page holds one incoming arc plus the four directed candidate
    * links per parent stop and one vehicle-to-pickup arc per task.
    * Direct trip lengths stay in the immutable RequestState buffer. */

@@ -6,7 +6,7 @@
 #include "rrv_run.hpp"
 #include <memory>
 
-namespace drt_example {
+namespace drt {
   struct StreamStats {
     u64 hostBytes = 0, scratchBytes = 0, tableBytes = 0, poolBytes = 0;
     u64 uploaded = 0, rrBytes = 0, prefixBytes = 0, calls = 0, legs = 0, hits = 0;
@@ -24,8 +24,8 @@ namespace drt_example {
    * reader. No clFinish per batch and no intermediate bitmap readback. */
   class RRStream {
     Queue &q;
-    drt::src3::StreamLimits limits;
-    std::shared_ptr<drt::src3::RouteWindow> router;
+    StreamLimits limits;
+    std::shared_ptr<RouteWindow> router;
     std::unique_ptr<u32[]> host;
     size_t capacity = 0, next = 0;
     cl_event last = nullptr;
@@ -78,7 +78,7 @@ namespace drt_example {
       router->flush();
     }
 
-    void prefix(drt::src3::Prepared const &in, cl_mem table, std::vector<u32> const &keys) {
+    void prefix(Prepared const &in, cl_mem table, std::vector<u32> const &keys) {
       size_t offset = 0, used = 0;
       u32 *dst = space(capacity);
       auto send = [&] {
@@ -109,9 +109,9 @@ namespace drt_example {
     }
 
   public:
-    RRStream(Queue &queue, drt::Engine const &engine, drt::src3::StreamLimits l = {})
-      : q(queue), limits(l), router(std::make_shared<drt::src3::RouteWindow>(engine)), initial(q.uploadedBytes) {}
-    RRStream(Queue &, drt::Engine &&, drt::src3::StreamLimits = {}) = delete;
+    RRStream(Queue &queue, drt::Engine const &engine, StreamLimits l = {})
+      : q(queue), limits(l), router(std::make_shared<RouteWindow>(engine)), initial(q.uploadedBytes) {}
+    RRStream(Queue &, drt::Engine &&, StreamLimits = {}) = delete;
     RRStream(RRStream const &) = delete;
     ~RRStream() {
       if (last) {
@@ -122,8 +122,7 @@ namespace drt_example {
 
     /* Consume the resulting graph before starting the next cluster.
      * 'in' owns its non-time inputs through runRRV's blocking read. */
-    RRBuffers build(drt::src3::Prepared &in) {
-      using namespace drt::src3;
+    RRBuffers build(Prepared &in) {
       if (failed)
         throw std::logic_error("discard failed routing round");
       auto &b = in.batch;

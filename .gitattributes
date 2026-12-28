@@ -1,5 +1,4 @@
-# 约定文本换行和空白检查方式，保留 src3 原始文件中的换行与缩进。
-# Preserve src3 bytes, including its mixed line endings and original whitespace.
+# 约定文本换行与空白检查方式，保留基础工具和核心结构的原始格式。
 * text=auto eol=lf
 /utils/** -text whitespace=cr-at-eol
 /utils/function.hpp -text whitespace=cr-at-eol,-space-before-tab

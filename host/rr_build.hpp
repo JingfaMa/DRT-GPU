@@ -3,7 +3,7 @@
 #include "opencl_queue.hpp"
 #include "prepare.hpp"
 
-namespace drt_example {
+namespace drt {
 inline u32 rrColumns(const RRInput &in) {
   const u32 n=narrow(in.cluster.size());
   if(!n || u64(n-1)*7>UINT32_MAX || u64(n)*(n-1)*7!=in.times.size())
@@ -38,4 +38,4 @@ inline cl_mem enqueueRR(Queue &q,const RRInput &in,u32 Tk,size_t budget=rrTimeBu
   } catch(...) {q.drain();throw;}
   return bitmap;
 }
-} // namespace drt_example
+} // namespace drt

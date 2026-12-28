@@ -7,6 +7,7 @@
 
 /* Two entries per lane in the local sorting network. */
 #define DRT_SEARCH_TILE 128u
+#define DRT_SEARCH_SKIP (-1u) /* no candidate or rank */
 
 #ifdef __OPENCL_C_VERSION__
 #define DRT_SEARCH_GLOBAL __global

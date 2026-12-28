@@ -1,8 +1,154 @@
-/* 算法 11 的并行入口。扩展候选、生成子节点、去重并为每辆车保留 Top-B，收集下一层与候选路线。 */
-#include "kernels/search.clh"
+/* 算法 11。并行扩展候选，按已服务订单集合去重，分块排序并跨批归并每辆车的 Top-B 路线。 */
+#include "kernels/search.h"
+#include "kernels/rrv.clh"
 #include "kernels/graph_ops.clh"
 #include "kernels/bitmap.clh"
 #include "kernels/full.cl"
+
+/* Algorithm 11, line 18. One table per candidate window. The bucket only limits
+ * the comparison set. A hash match alone never eliminates a node. */
+static inline u32 searchBucket(global u32 const *served, u32 const num,
+                               u32 const veh, u32 const i, u32 const slots)
+{
+  u32 const words = searchWords(num);
+  u32 h = (veh + 1u) * 0x9e3779b9u;
+  for (u32 w = 0; w < words; ++ w) {
+    u32 bits = served[(u64)i * words + w];
+    if (w + 1 == words && num % 32)
+      bits &= (1u << (num % 32)) - 1u;
+    h = (h ^ bits) * 16777619u;
+    h ^= h >> 16;
+  }
+  h ^= h >> 13;
+  h *= 0x85ebca6bu;
+  return (h ^ (h >> 16)) % slots;
+}
+
+static inline u32 searchWinner(global struct SearchNode const *nodes,
+                               global u32 const *served, u32 const num, u32 const i,
+                               global u32 const *heads, global u32 const *chain, u32 const bucket)
+{
+  struct SearchNode const a = nodes[i];
+  for (u32 j = heads[bucket]; j != DRT_SEARCH_SKIP; j = chain[j])
+    if (searchBetter(nodes[j], j, a, i) && searchSameSet(nodes, served, num, i, j))
+      return 0;
+  return 1;
+}
+
+/* Same vehicle and depth within a run. Only cost and the original slot
+ * enter the sort. The padding key follows even a valid INT64_MAX. */
+struct SearchKey {
+  i64 cost;
+  u32 slot;
+};
+
+static inline u32 searchLess(struct SearchKey const a, struct SearchKey const b)
+{
+  return (a.cost < b.cost) | ((a.cost == b.cost) & (a.slot < b.slot));
+}
+
+/* Each of 64 lanes owns a disjoint comparator per step. The block need
+ * only be sorted to the next power of two. All lanes reach each fence. */
+static inline void searchSort(local struct SearchKey *keys, u32 const size)
+{
+  u32 const lane = (u32)get_local_id(0);
+  for (u32 span = 2; span / 2 < size; span <<= 1)
+    for (u32 step = span / 2; step; step >>= 1) {
+      barrier(CLK_LOCAL_MEM_FENCE);
+      u32 const left = 2 * lane - (lane & (step - 1u));
+      u32 const right = left + step;
+      struct SearchKey const a = keys[left], b = keys[right];
+      u32 const swap = searchLess(b, a) ^ ((left & span) != 0);
+      keys[left] = swap ? b : a;
+      keys[right] = swap ? a : b;
+    }
+  barrier(CLK_LOCAL_MEM_FENCE);
+}
+
+/* Stable key order for every tile, including the last partial tile. */
+static inline void searchOrderTile(global struct SearchNode const *nodes,
+                                   global u32 const *order, global u32 const *winner,
+                                   u32 const depth, u32 const start, u32 const n,
+                                   local struct SearchKey *keys)
+{
+  for (u32 k = (u32)get_local_id(0); k < DRT_SEARCH_TILE; k += 64) {
+    struct SearchKey key = {(i64)(((u64)-1) >> 1), DRT_SEARCH_SKIP};
+    if (k < n) {
+      u32 const i = depth == 1 ? order[start + k] : start + k;
+      if (winner[i]) {
+        key.slot = i;
+        key.cost = nodes[i].cost;
+      }
+    }
+    keys[k] = key;
+  }
+  searchSort(keys, n);
+}
+
+/* SearchRange.first / TILE + vehicle is strictly increasing, even for
+ * empty vehicles. Hence n/TILE+v groups suffice without a host read of
+ * per-car sizes or allocating the largest possible row for every car. */
+static inline u32 searchTileOwner(global struct SearchRange const *ranges,
+                                  u32 const vehicles, u64 const group)
+{
+  u32 lo = 0, hi = vehicles;
+  while (lo + 1 < hi) {
+    u32 const mid = lo + (hi - lo) / 2;
+    if ((u64)mid + ranges[mid].first / DRT_SEARCH_TILE <= group)
+      lo = mid;
+    else
+      hi = mid;
+  }
+  return lo;
+}
+
+static inline u32 searchBefore(global struct SearchNode const *nodes, u32 const a, u32 const b)
+{
+  if (a == DRT_SEARCH_SKIP || b == DRT_SEARCH_SKIP)
+    return a < b;
+  return searchBetter(nodes[a], a, nodes[b], b);
+}
+
+/* Find just the k-th element of two sorted prefixes. Each work-item
+ * computes its own partition, independently of the other output ranks. */
+static inline u32 searchMergeAt(global struct SearchNode const *nodes,
+                                global u32 const *a, u32 const na,
+                                global u32 const *b, u32 const nb, u32 const k)
+{
+  u32 lo = k > nb ? k - nb : 0, hi = min(k, na);
+  while (lo < hi) {
+    u32 const m = lo + (hi - lo) / 2;
+    if (searchBefore(nodes, a[m], b[k - m - 1]))
+      lo = m + 1;
+    else
+      hi = m;
+  }
+  u32 const x = lo < na ? a[lo] : DRT_SEARCH_SKIP;
+  u32 const y = k - lo < nb ? b[k - lo] : DRT_SEARCH_SKIP;
+  return searchBefore(nodes, x, y) ? x : y;
+}
+
+/* Merge disjoint runs of one vehicle. Each input prefix contains the
+ * best min(limit, run length) entries, padded with SKIP. An entry past
+ * B in either sorted run cannot be in the combined top B. */
+static inline void searchMergeRuns(global struct SearchNode const *nodes,
+                                   global u32 const *src, global u32 *dst,
+                                   u32 const size, u32 const span, u32 const limit)
+{
+  u32 const width = span * 2;
+  u32 const take = min(limit, width);
+  u32 const pairs = 1 + (size - 1) / width;
+  for (u64 out = get_local_id(0); out < (u64)pairs * take; out += get_local_size(0)) {
+    u32 const base = (u32)(out / take) * width;
+    u32 const k = (u32)(out % take);
+    u32 const n = min(size - base, width);
+    if (k >= n)
+      continue;
+    u32 const left = min(n, span);
+    dst[base + k] = searchMergeAt(nodes, src + base, min(left, take),
+                                  src + base + left, min(n - left, take), k);
+  }
+}
 
 /* Algorithm 11, lines 9--26. RR-V owns the unpruned first layer.
  * ctrl stores Full task count, retained parent count and error flags.

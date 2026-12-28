@@ -1,12 +1,11 @@
 /* 定义一批车单数据及 RR 输入，组装车辆、订单、时间表和方向标记，支持预先计算完整的行驶时间表。 */
-// CPU preparation shared by the standalone and src3 entry points.
 #pragma once
 #include "size.hpp"
 #include "host/candidate.hpp"
 #include "host/travel_times.hpp"
 #include "kernels/rrv.h"
 
-namespace drt_example {
+namespace drt {
 struct Batch {
   SearchConfig cfg;
   u32 Tk, Tmax, phiNum, phiDen;
@@ -73,4 +72,4 @@ drt::Candidates prepareRRV(Batch &b, drt::TimeCache &cache,
   auto rows=drt::selectCandidates(fleet,headings,b.reqs,b.members,location,rule);
   return packRRV(b,cache,fleet,std::move(rows),forSearch);
 }
-} // namespace drt_example
+} // namespace drt

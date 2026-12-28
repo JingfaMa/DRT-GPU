@@ -5,7 +5,7 @@
 #include "kernels/search.h"
 #include <functional>
 
-namespace drt_example {
+namespace drt {
 struct Output {
   std::vector<SearchNode> best;
   std::vector<u32> sets;
@@ -237,4 +237,4 @@ inline Output runSearch(Queue &q,const Batch &b,const Observer &inspect={},
   out.launches+=graph.launches;
   return out;
 }
-} // namespace drt_example
+} // namespace drt

@@ -1,10 +1,10 @@
 /* 按源订单和目标区间划分 RR 任务，在内存预算内合并多行或切分单行，准备本批所需的时间。 */
-#ifndef DRT_SRC3_RR_WINDOWS_HPP
-#define DRT_SRC3_RR_WINDOWS_HPP
+#ifndef DRT_HOST_RR_WINDOWS_HPP
+#define DRT_HOST_RR_WINDOWS_HPP
 
 #include "route_window.hpp"
 
-namespace drt::src3 {
+namespace drt {
   /* Per-buffer limits in bytes. The resident insertion table is shared
    * across all depths. Its limit is independent of RR staging. */
   struct StreamLimits {
@@ -49,7 +49,7 @@ namespace drt::src3 {
 
   /* Preserve rr.cl order after omitting the two direct legs. Exclude the diagonal. Direct times already exist
    * in the states shared with Fast and all Full calls. */
-  inline void fillRR(RouteWindow &router, drt_example::Batch const &b,
+  inline void fillRR(RouteWindow &router, Batch const &b,
                      RRWindow w, u32 *out) {
     for (u32 i = w.no; i < w.no + w.rows; ++ i) {
       u32 const ai = b.members[i];
